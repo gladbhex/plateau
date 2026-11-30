@@ -56,7 +56,9 @@ static void PlateauLoadDFR(void) {
     Class touchBarClass = [NSTouchBar class];
     Class touchBarItemClass = [NSTouchBarItem class];
 
-    BOOL canPresent = [touchBarClass respondsToSelector:@selector(presentSystemModalTouchBar:systemTrayItemIdentifier:)];
+    BOOL canPresent =
+        [touchBarClass respondsToSelector:@selector(presentSystemModalTouchBar:systemTrayItemIdentifier:)] ||
+        [touchBarClass respondsToSelector:@selector(presentSystemModalTouchBar:placement:systemTrayItemIdentifier:)];
     BOOL canDismiss = [touchBarClass respondsToSelector:@selector(dismissSystemModalTouchBar:)];
     BOOL canAddTray = [touchBarItemClass respondsToSelector:@selector(addSystemTrayItem:)];
     BOOL canRemoveTray = [touchBarItemClass respondsToSelector:@selector(removeSystemTrayItem:)];
@@ -135,10 +137,22 @@ static void PlateauLoadDFR(void) {
 
 + (void)presentSystemModalTouchBar:(NSTouchBar *)touchBar
          systemTrayItemIdentifier:(NSTouchBarItemIdentifier)identifier {
+    [self presentSystemModalTouchBar:touchBar placement:0 systemTrayItemIdentifier:identifier];
+}
+
++ (void)presentSystemModalTouchBar:(NSTouchBar *)touchBar
+                         placement:(long long)placement
+         systemTrayItemIdentifier:(NSTouchBarItemIdentifier)identifier {
     Class cls = [NSTouchBar class];
-    SEL sel = @selector(presentSystemModalTouchBar:systemTrayItemIdentifier:);
-    if ([cls respondsToSelector:sel]) {
-        ((void (*)(id, SEL, id, id))objc_msgSend)(cls, sel, touchBar, identifier);
+    SEL placed = @selector(presentSystemModalTouchBar:placement:systemTrayItemIdentifier:);
+    if ([cls respondsToSelector:placed]) {
+        ((void (*)(id, SEL, id, long long, id))objc_msgSend)(cls, placed, touchBar, placement, identifier);
+        return;
+    }
+
+    SEL basic = @selector(presentSystemModalTouchBar:systemTrayItemIdentifier:);
+    if ([cls respondsToSelector:basic]) {
+        ((void (*)(id, SEL, id, id))objc_msgSend)(cls, basic, touchBar, identifier);
     }
 }
 
@@ -163,6 +177,9 @@ static void PlateauLoadDFR(void) {
 // Silence incomplete-implementation warnings for private selectors used only via respondsToSelector.
 @interface NSTouchBar (PlateauPrivateDeclarations)
 + (void)presentSystemModalTouchBar:(NSTouchBar *)touchBar systemTrayItemIdentifier:(NSTouchBarItemIdentifier)identifier;
++ (void)presentSystemModalTouchBar:(NSTouchBar *)touchBar
+                         placement:(long long)placement
+         systemTrayItemIdentifier:(NSTouchBarItemIdentifier)identifier;
 + (void)dismissSystemModalTouchBar:(NSTouchBar *)touchBar;
 + (void)minimizeSystemModalTouchBar:(NSTouchBar *)touchBar;
 @end

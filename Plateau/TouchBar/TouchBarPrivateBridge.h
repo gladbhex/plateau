@@ -35,6 +35,12 @@ NS_ASSUME_NONNULL_BEGIN
 + (void)presentSystemModalTouchBar:(NSTouchBar *)touchBar
          systemTrayItemIdentifier:(NSTouchBarItemIdentifier)identifier;
 
+/// Prefer this when available. Placement 0 is the system-modal function row used by
+/// community agents for cross-app persistence. Falls back to the two-argument present.
++ (void)presentSystemModalTouchBar:(NSTouchBar *)touchBar
+                         placement:(long long)placement
+         systemTrayItemIdentifier:(NSTouchBarItemIdentifier)identifier;
+
 + (void)dismissSystemModalTouchBar:(NSTouchBar *)touchBar;
 + (void)minimizeSystemModalTouchBar:(NSTouchBar *)touchBar;
 

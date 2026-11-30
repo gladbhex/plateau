@@ -1,60 +1,43 @@
-# Architecture — Plateau (P01)
+# Architecture — Plateau (P02)
 
 ## Overview
 
-Plateau is a single macOS application target:
-
 ```text
 Plateau.app
-├── SwiftUI welcome UI (ContentView)
-├── AppKit application delegate (menu bar + window lifecycle)
-└── Touch Bar layer
-    ├── StandardTouchBarController   (public NSTouchBar, frontmost only)
+├── SwiftUI companion window (ContentView)
+├── AppKit AppDelegate (menu bar, activation policy, window lifecycle)
+├── Session/
+│   ├── SessionEngine            (pure timing math)
+│   ├── FocusSessionController   (live session + notifications)
+│   └── PlateauPreferences       (UserDefaults)
+└── TouchBar/
+    ├── TouchBarPrivateBridge    (isolated private API)
     ├── BackgroundTouchBarController (Control Strip + system modal)
-    ├── TestAnimationController      (~20s fill/drain PoC)
-    └── TouchBarPrivateBridge        (isolated private API)
+    ├── StandardTouchBarController   (frontmost-only public bar)
+    ├── TouchBarItemFactory
+    └── TestAnimationController      (legacy PoC helper; unused by P02 UI)
 ```
 
 ## Key decisions
 
 | Decision | Choice | Why |
 | --- | --- | --- |
-| UI toolkit | SwiftUI + AppKit | Modern window UI with full Touch Bar/AppKit access |
-| Dependencies | None | Keep hobby project understandable |
-| Deployment target | macOS 12.0 | Proposed target; accepted by current Xcode SDK |
-| Bundle ID | `dev.arkmedes.plateau` | Temporary local development ID |
-| Signing | Ad-hoc (`-`) for Debug | Local builds without paid team |
-| Private APIs | Runtime `dlsym` bridge | Fail soft if symbols disappear |
-| Persistence mechanism | Control Strip item + `presentSystemModalTouchBar` | Only known practical approach for non-frontmost Touch Bar |
+| Background persistence | Re-present on app switch + reuse one `NSTouchBar` | macOS dismisses system-modal bars on activation changes |
+| Present API | `placement: 0` when available | Community agents use this for function-row modal persistence |
+| User dismiss | `dismissSystemModalTouchBar` + keep Control Strip | Restores normal app Touch Bar; strip remains for reopen |
+| Activation | `.accessory` when window closed; `.regular` when opening UI | Reduces Touch Bar–driven activation of Plateau |
+| Progress model | Fill during focus, drain during break | Product vision |
+| Dependencies | None | Hobby-scale clarity |
 
-## Process model
+## Touch Bar lifecycle
 
-- Activation policy: `.regular`
-- Closing the welcome window does **not** quit the app (menu bar keeps it alive)
-- Status item (⛰) reopens the welcome window
-- On terminate: dismiss background Touch Bar and stop animation
+1. `enable(presentModal:)` installs Control Strip item, asserts presence, presents modal
+2. On `NSWorkspace.didActivateApplicationNotification`, re-assert presence; if `wantsPresented`, debounced re-present
+3. Dismiss control → `dismissModalKeepingControlStrip()` sets `wantsPresented = false`
+4. Control Strip tap → `presentFromControlStrip()` without activating the app
+5. Quit → `teardown()` removes tray item and dismisses modal
 
-## Touch Bar data flow
+## Version
 
-1. `TestAnimationController` owns progress state and a display-link-style timer (`Timer` on `.common` run loop modes).
-2. Progress changes post `.plateauTouchBarNeedsRefresh`.
-3. Item factories refresh `NSProgressIndicator`, countdown label, and play/pause glyph.
-4. Play/pause and dismiss handlers intentionally avoid `NSApp.activate`.
-
-## File map
-
-| Path | Role |
-| --- | --- |
-| `Plateau/PlateauApp.swift` | `@main` SwiftUI entry |
-| `Plateau/AppDelegate.swift` | Menu bar, window, app Touch Bar attach |
-| `Plateau/ContentView.swift` | Welcome UI + PoC controls |
-| `Plateau/TouchBar/*` | Touch Bar PoC + private bridge |
-| `Plateau.xcodeproj` | Xcode project + shared scheme |
-
-## Future (not in P01)
-
-- Timer domain model (focus/break sessions)
-- Preferences storage
-- Pip character / animation system
-- Richer materials and final visual design
-- Notarisation / distribution packaging
+- Marketing: `0.1.0`
+- Build: `2`

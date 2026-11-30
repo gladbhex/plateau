@@ -17,6 +17,12 @@
 		A10000000000000000000008 /* StandardTouchBarController.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000008 /* StandardTouchBarController.swift */; };
 		A10000000000000000000009 /* TouchBarPrivateBridge.m in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000009 /* TouchBarPrivateBridge.m */; };
 		A1000000000000000000000A /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = A2000000000000000000000A /* Assets.xcassets */; };
+
+		A1000000000000000000000B /* SessionEngine.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2000000000000000000000E /* SessionEngine.swift */; };
+		A1000000000000000000000C /* FocusSessionController.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2000000000000000000000F /* FocusSessionController.swift */; };
+		A1000000000000000000000D /* PlateauPreferences.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000010 /* PlateauPreferences.swift */; };
+		A1000000000000000000000E /* SessionEngineTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000011 /* SessionEngineTests.swift */; };
+		A1000000000000000000000F /* XCTest.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = A20000000000000000000012 /* XCTest.framework */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -34,6 +40,13 @@
 		A2000000000000000000000C /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
 		A2000000000000000000000D /* Plateau-Bridging-Header.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = "Plateau-Bridging-Header.h"; sourceTree = "<group>"; };
 		A30000000000000000000001 /* Plateau.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Plateau.app; sourceTree = BUILT_PRODUCTS_DIR; };
+
+		A2000000000000000000000E /* SessionEngine.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SessionEngine.swift; sourceTree = "<group>"; };
+		A2000000000000000000000F /* FocusSessionController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FocusSessionController.swift; sourceTree = "<group>"; };
+		A20000000000000000000010 /* PlateauPreferences.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PlateauPreferences.swift; sourceTree = "<group>"; };
+		A20000000000000000000011 /* SessionEngineTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SessionEngineTests.swift; sourceTree = "<group>"; };
+		A20000000000000000000012 /* XCTest.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = XCTest.framework; path = Platforms/MacOSX.platform/Developer/Library/Frameworks/XCTest.framework; sourceTree = DEVELOPER_DIR; };
+		A30000000000000000000002 /* PlateauTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = PlateauTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -44,6 +57,15 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+
+		A40000000000000000000002 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				A1000000000000000000000F /* XCTest.framework in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXFrameworksBuildPhase section */
 
 /* Begin PBXGroup section */
@@ -51,6 +73,7 @@
 			isa = PBXGroup;
 			children = (
 				A50000000000000000000002 /* Plateau */,
+				A50000000000000000000006 /* PlateauTests */,
 				A50000000000000000000003 /* Products */,
 			);
 			sourceTree = "<group>";
@@ -61,6 +84,7 @@
 				A20000000000000000000001 /* PlateauApp.swift */,
 				A20000000000000000000002 /* AppDelegate.swift */,
 				A20000000000000000000003 /* ContentView.swift */,
+				A50000000000000000000005 /* Session */,
 				A50000000000000000000004 /* TouchBar */,
 				A2000000000000000000000A /* Assets.xcassets */,
 				A2000000000000000000000C /* Info.plist */,
@@ -69,10 +93,29 @@
 			path = Plateau;
 			sourceTree = "<group>";
 		};
+		A50000000000000000000005 /* Session */ = {
+			isa = PBXGroup;
+			children = (
+				A2000000000000000000000E /* SessionEngine.swift */,
+				A2000000000000000000000F /* FocusSessionController.swift */,
+				A20000000000000000000010 /* PlateauPreferences.swift */,
+			);
+			path = Session;
+			sourceTree = "<group>";
+		};
+		A50000000000000000000006 /* PlateauTests */ = {
+			isa = PBXGroup;
+			children = (
+				A20000000000000000000011 /* SessionEngineTests.swift */,
+			);
+			path = PlateauTests;
+			sourceTree = "<group>";
+		};
 		A50000000000000000000003 /* Products */ = {
 			isa = PBXGroup;
 			children = (
 				A30000000000000000000001 /* Plateau.app */,
+				A30000000000000000000002 /* PlateauTests.xctest */,
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -111,7 +154,45 @@
 			productReference = A30000000000000000000001 /* Plateau.app */;
 			productType = "com.apple.product-type.application";
 		};
+
+		A60000000000000000000002 /* PlateauTests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = A80000000000000000000004 /* Build configuration list for PBXNativeTarget "PlateauTests" */;
+			buildPhases = (
+				A70000000000000000000003 /* Sources */,
+				A40000000000000000000002 /* Frameworks */,
+				A70000000000000000000004 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				A60000000000000000000003 /* PBXTargetDependency */,
+			);
+			name = PlateauTests;
+			productName = PlateauTests;
+			productReference = A30000000000000000000002 /* PlateauTests.xctest */;
+			productType = "com.apple.product-type.bundle.unit-test";
+		};
 /* End PBXNativeTarget section */
+
+
+/* Begin PBXContainerItemProxy section */
+		A60000000000000000000004 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = A90000000000000000000001 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = A60000000000000000000001;
+			remoteInfo = Plateau;
+		};
+/* End PBXContainerItemProxy section */
+
+/* Begin PBXTargetDependency section */
+		A60000000000000000000003 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = A60000000000000000000001 /* Plateau */;
+			targetProxy = A60000000000000000000004 /* PBXContainerItemProxy */;
+		};
+/* End PBXTargetDependency section */
 
 /* Begin PBXProject section */
 		A90000000000000000000001 /* Project object */ = {
@@ -124,6 +205,10 @@
 					A60000000000000000000001 = {
 						CreatedOnToolsVersion = 16.0;
 						LastSwiftMigration = 1600;
+					};
+					A60000000000000000000002 = {
+						CreatedOnToolsVersion = 16.0;
+						TestTargetID = A60000000000000000000001;
 					};
 				};
 			};
@@ -141,6 +226,7 @@
 			projectRoot = "";
 			targets = (
 				A60000000000000000000001 /* Plateau */,
+				A60000000000000000000002 /* PlateauTests */,
 			);
 		};
 /* End PBXProject section */
@@ -151,6 +237,13 @@
 			buildActionMask = 2147483647;
 			files = (
 				A1000000000000000000000A /* Assets.xcassets in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		A70000000000000000000004 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -170,6 +263,17 @@
 				A10000000000000000000007 /* BackgroundTouchBarController.swift in Sources */,
 				A10000000000000000000008 /* StandardTouchBarController.swift in Sources */,
 				A10000000000000000000009 /* TouchBarPrivateBridge.m in Sources */,
+				A1000000000000000000000B /* SessionEngine.swift in Sources */,
+				A1000000000000000000000C /* FocusSessionController.swift in Sources */,
+				A1000000000000000000000D /* PlateauPreferences.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		A70000000000000000000003 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				A1000000000000000000000E /* SessionEngineTests.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -299,7 +403,7 @@
 				CODE_SIGN_IDENTITY = "-";
 				CODE_SIGN_STYLE = Manual;
 				COMBINE_HIDPI_IMAGES = YES;
-				CURRENT_PROJECT_VERSION = 1;
+				CURRENT_PROJECT_VERSION = 2;
 				DEVELOPMENT_TEAM = "";
 				ENABLE_HARDENED_RUNTIME = YES;
 				GENERATE_INFOPLIST_FILE = NO;
@@ -328,7 +432,7 @@
 				CODE_SIGN_IDENTITY = "-";
 				CODE_SIGN_STYLE = Manual;
 				COMBINE_HIDPI_IMAGES = YES;
-				CURRENT_PROJECT_VERSION = 1;
+				CURRENT_PROJECT_VERSION = 2;
 				DEVELOPMENT_TEAM = "";
 				ENABLE_HARDENED_RUNTIME = YES;
 				GENERATE_INFOPLIST_FILE = NO;
@@ -345,6 +449,43 @@
 				SWIFT_EMIT_LOC_STRINGS = YES;
 				SWIFT_OBJC_BRIDGING_HEADER = "Plateau/Plateau-Bridging-Header.h";
 				SWIFT_VERSION = 5.0;
+			};
+			name = Release;
+		};
+
+		A80000000000000000000031 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				CODE_SIGN_IDENTITY = "-";
+				CODE_SIGN_STYLE = Manual;
+				CURRENT_PROJECT_VERSION = 2;
+				DEVELOPMENT_TEAM = "";
+				GENERATE_INFOPLIST_FILE = YES;
+				MACOSX_DEPLOYMENT_TARGET = 12.0;
+				MARKETING_VERSION = 0.1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = dev.arkmedes.plateau.tests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_VERSION = 5.0;
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/Plateau.app/Contents/MacOS/Plateau";
+			};
+			name = Debug;
+		};
+		A80000000000000000000032 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				CODE_SIGN_IDENTITY = "-";
+				CODE_SIGN_STYLE = Manual;
+				CURRENT_PROJECT_VERSION = 2;
+				DEVELOPMENT_TEAM = "";
+				GENERATE_INFOPLIST_FILE = YES;
+				MACOSX_DEPLOYMENT_TARGET = 12.0;
+				MARKETING_VERSION = 0.1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = dev.arkmedes.plateau.tests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_VERSION = 5.0;
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/Plateau.app/Contents/MacOS/Plateau";
 			};
 			name = Release;
 		};
@@ -365,6 +506,15 @@
 			buildConfigurations = (
 				A80000000000000000000021 /* Debug */,
 				A80000000000000000000022 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		A80000000000000000000004 /* Build configuration list for PBXNativeTarget "PlateauTests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				A80000000000000000000031 /* Debug */,
+				A80000000000000000000032 /* Release */,
 			);
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;

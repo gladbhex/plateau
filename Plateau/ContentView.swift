@@ -6,27 +6,28 @@
 import SwiftUI
 
 struct ContentView: View {
-    @ObservedObject private var animation = TestAnimationController.shared
+    @ObservedObject private var session = FocusSessionController.shared
+    @ObservedObject private var preferences = PlateauPreferences.shared
     @ObservedObject private var backgroundTouchBar = BackgroundTouchBarController.shared
-
-    @State private var standardTouchBarNote = "Standard Touch Bar attaches when Plateau is frontmost."
 
     var body: some View {
         ZStack {
             background
 
             ScrollView {
-                VStack(alignment: .leading, spacing: 28) {
+                VStack(alignment: .leading, spacing: 24) {
                     header
-                    statusCard
-                    controls
-                    checklist
+                    sessionCard
+                    durationCard
+                    sessionControls
+                    touchBarCard
+                    uatChecklist
                 }
-                .padding(32)
+                .padding(28)
                 .frame(maxWidth: 560, alignment: .leading)
             }
         }
-        .frame(minWidth: 520, minHeight: 560)
+        .frame(minWidth: 520, minHeight: 600)
     }
 
     private var background: some View {
@@ -45,27 +46,93 @@ struct ContentView: View {
     private var header: some View {
         VStack(alignment: .leading, spacing: 8) {
             Text("Plateau")
-                .font(.system(size: 44, weight: .semibold, design: .rounded))
-                .foregroundStyle(.primary)
+                .font(.system(size: 42, weight: .semibold, design: .rounded))
 
             Text("A little space to focus.")
-                .font(.system(size: 18, weight: .regular, design: .rounded))
+                .font(.system(size: 17, weight: .regular, design: .rounded))
                 .foregroundStyle(.secondary)
 
-            Text("v0.1.0 — Touch Bar proof of concept")
+            Text("v0.1.0 (2) — Functional focus companion")
                 .font(.system(size: 12, weight: .medium, design: .monospaced))
                 .foregroundStyle(.tertiary)
-                .padding(.top, 4)
         }
     }
 
-    private var statusCard: some View {
+    private var sessionCard: some View {
         VStack(alignment: .leading, spacing: 12) {
-            labeledRow("Animation", animation.statusText)
-            labeledRow("Countdown", animation.countdownText)
-            ProgressView(value: animation.progress)
+            labeledRow("Phase", session.statusText)
+            labeledRow("Remaining", session.phase == .idle ? "--:--" : session.countdownText)
+            ProgressView(value: session.progress)
                 .progressViewStyle(.linear)
-                .tint(Color(red: 0.20, green: 0.55, blue: 0.45))
+                .tint(session.phase == .breakTime
+                      ? Color(red: 0.55, green: 0.45, blue: 0.25)
+                      : Color(red: 0.20, green: 0.55, blue: 0.45))
+        }
+        .padding(18)
+        .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+    }
+
+    private var durationCard: some View {
+        VStack(alignment: .leading, spacing: 14) {
+            Text("Durations")
+                .font(.system(size: 14, weight: .semibold, design: .rounded))
+
+            Stepper(value: $preferences.focusMinutes, in: 1...180) {
+                HStack {
+                    Text("Focus")
+                    Spacer()
+                    Text("\(preferences.focusMinutes) min")
+                        .font(.system(.body, design: .monospaced))
+                        .foregroundStyle(.secondary)
+                }
+            }
+            .disabled(session.isRunning)
+
+            Stepper(value: $preferences.breakMinutes, in: 1...60) {
+                HStack {
+                    Text("Break")
+                    Spacer()
+                    Text("\(preferences.breakMinutes) min")
+                        .font(.system(.body, design: .monospaced))
+                        .foregroundStyle(.secondary)
+                }
+            }
+            .disabled(session.isRunning)
+
+            Toggle("Auto-enable Touch Bar on launch", isOn: $preferences.autoEnableTouchBar)
+                .toggleStyle(.checkbox)
+        }
+        .padding(18)
+        .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+    }
+
+    private var sessionControls: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            Text("Session")
+                .font(.system(size: 14, weight: .semibold, design: .rounded))
+
+            LazyVGrid(columns: [GridItem(.flexible()), GridItem(.flexible())], spacing: 10) {
+                actionButton("Start focus", systemImage: "play.fill") {
+                    session.startFocus()
+                    ensureTouchBarPresented()
+                }
+                actionButton("Play / Pause", systemImage: "pause.fill") {
+                    session.togglePlayPause()
+                }
+                actionButton("Skip phase", systemImage: "forward.fill") {
+                    session.skip()
+                }
+                actionButton("Stop", systemImage: "stop.fill") {
+                    session.stop()
+                }
+            }
+        }
+    }
+
+    private var touchBarCard: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            Text("Touch Bar")
+                .font(.system(size: 14, weight: .semibold, design: .rounded))
 
             labeledRow(
                 "Background API",
@@ -73,27 +140,37 @@ struct ContentView: View {
             )
             labeledRow(
                 "Control Strip",
-                backgroundTouchBar.isEnabled ? "Enabled" : "Disabled"
+                backgroundTouchBar.isEnabled ? "Installed" : "Removed"
             )
             labeledRow(
-                "System modal",
-                backgroundTouchBar.isPresented ? "Presented" : "Not presented"
+                "Modal wanted",
+                backgroundTouchBar.wantsPresented ? "Yes" : "No (dismissed)"
             )
 
             if let error = backgroundTouchBar.lastError {
                 Text(error)
                     .font(.system(size: 12))
                     .foregroundStyle(.red)
-                    .fixedSize(horizontal: false, vertical: true)
             } else if !backgroundTouchBar.isAPIAvailable, let reason = backgroundTouchBar.unavailabilityReason {
                 Text(reason)
                     .font(.system(size: 12))
                     .foregroundStyle(.orange)
-                    .fixedSize(horizontal: false, vertical: true)
             }
 
-            Text(standardTouchBarNote)
-                .font(.system(size: 12))
+            LazyVGrid(columns: [GridItem(.flexible()), GridItem(.flexible())], spacing: 10) {
+                actionButton("Show Touch Bar", systemImage: "rectangle.bottomthird.inset.filled") {
+                    backgroundTouchBar.enable(presentModal: true)
+                }
+                actionButton("Dismiss Touch Bar", systemImage: "xmark.circle") {
+                    backgroundTouchBar.dismissModalKeepingControlStrip()
+                }
+                actionButton("Remove Control Strip", systemImage: "trash") {
+                    backgroundTouchBar.teardown()
+                }
+            }
+
+            Text("Dismiss keeps the ⛰ Control Strip item so you can reopen without activating Plateau.")
+                .font(.system(size: 11))
                 .foregroundStyle(.secondary)
                 .fixedSize(horizontal: false, vertical: true)
         }
@@ -101,50 +178,39 @@ struct ContentView: View {
         .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
     }
 
-    private var controls: some View {
-        VStack(alignment: .leading, spacing: 10) {
-            Text("Touch Bar tests")
-                .font(.system(size: 14, weight: .semibold, design: .rounded))
-
-            LazyVGrid(columns: [GridItem(.flexible()), GridItem(.flexible())], spacing: 10) {
-                actionButton("Show standard Touch Bar", systemImage: "laptopcomputer") {
-                    NSApplication.shared.touchBar = StandardTouchBarController.shared.makeTouchBar()
-                    NSApp.activate(ignoringOtherApps: true)
-                    standardTouchBarNote = "Standard Touch Bar refreshed. Visible only while Plateau is frontmost."
-                }
-
-                actionButton("Enable background Touch Bar", systemImage: "rectangle.bottomthird.inset.filled") {
-                    backgroundTouchBar.enable()
-                }
-
-                actionButton("Dismiss background Touch Bar", systemImage: "xmark.circle") {
-                    backgroundTouchBar.dismiss()
-                }
-
-                actionButton("Start test animation", systemImage: "play.fill") {
-                    animation.start()
-                }
-
-                actionButton("Stop test animation", systemImage: "stop.fill") {
-                    animation.stop()
-                }
-            }
-        }
-    }
-
-    private var checklist: some View {
+    private var uatChecklist: some View {
         VStack(alignment: .leading, spacing: 8) {
-            Text("Manual checks")
+            Text("Hardware UAT (P02)")
                 .font(.system(size: 14, weight: .semibold, design: .rounded))
 
-            Text("1. Enable background Touch Bar, then switch to Safari or Finder.")
-            Text("2. Confirm the Control Strip still shows the Plateau item.")
-            Text("3. Open the system-modal bar and start the animation.")
-            Text("4. Confirm fill → drain continues while another app is frontmost.")
-            Text("5. Tap Play/Pause and Dismiss without Plateau coming forward.")
+            Group {
+                Text("Regression (must still pass)")
+                    .fontWeight(.medium)
+                Text("• Control Strip mountain icon appears")
+                Text("• Tapping the icon opens Plateau’s Touch Bar")
+                Text("• Progress + countdown visible; fill/drain correct")
+                Text("• Quitting removes custom Touch Bar controls")
+            }
+
+            Group {
+                Text("Previously failed — must pass for P02 acceptance")
+                    .fontWeight(.medium)
+                    .padding(.top, 4)
+                Text("• Switch to Cursor/Safari — Plateau Touch Bar stays visible")
+                Text("• Play/pause while another app is active")
+                Text("• Touch Bar use does not activate Plateau’s window")
+                Text("• Dismiss restores the normal macOS Touch Bar")
+                Text("• Reopen Plateau’s bar from the Control Strip")
+            }
         }
         .font(.system(size: 12))
         .foregroundStyle(.secondary)
+    }
+
+    private func ensureTouchBarPresented() {
+        if backgroundTouchBar.isAPIAvailable {
+            backgroundTouchBar.enable(presentModal: true)
+        }
     }
 
     private func labeledRow(_ title: String, _ value: String) -> some View {

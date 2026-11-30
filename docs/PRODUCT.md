@@ -12,16 +12,15 @@ During focus, a progress bar gradually fills. During breaks, it gradually drains
 
 A small animated sprout character named **Pip** is planned for later versions.
 
-## Version one (intended product, not yet built)
-
-Planned for post-PoC phases:
+## Version one / P02 (functional focus companion)
 
 - Configurable focus and break durations
-- Menu bar presence with simple status
-- Persistent interactive Touch Bar progress + controls
+- Menu bar presence with live status
+- Persistent interactive Touch Bar progress + controls (private API; see TOUCHBAR.md)
 - Native macOS visual design (glass-like materials)
 - Local-only preferences (no accounts)
 - Graceful behaviour without Touch Bar hardware
+- Pip character deferred to a later phase
 
 ## Explicit exclusions (for now)
 
@@ -32,13 +31,11 @@ Planned for post-PoC phases:
 - App Store submission tooling in early phases
 - Complex plugin systems or third-party dependency stacks
 
-## P01 scope (this milestone)
+## Milestone status
 
-- Prove the native macOS project builds locally
-- Prove standard and background Touch Bar approaches
-- Document feasibility, risks, and next steps
-- Do **not** ship the full timer product yet
+- **P01:** Foundation + Touch Bar feasibility (conditionally accepted; 5/10 hardware tests failed)
+- **P02:** Functional focus companion + mandatory fixes for the five failing Touch Bar behaviours
 
 ## Open-source model
 
-Intended licence: **MIT**. Hobby-friendly, readable codebase, no remote publish in P01.
+Intended licence: **MIT**. Hobby-friendly, readable codebase. No remote publish in P01/P02.

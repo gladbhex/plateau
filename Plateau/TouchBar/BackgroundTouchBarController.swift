@@ -3,6 +3,7 @@
 //  Plateau
 //
 //  Persistent Touch Bar via Control Strip + system-modal presentation (private API bridge).
+//  Re-presents on app switch because macOS dismisses system-modal bars when focus changes.
 //
 
 import AppKit
@@ -12,15 +13,19 @@ import Combine
 final class BackgroundTouchBarController: NSObject, ObservableObject, NSTouchBarDelegate {
     static let shared = BackgroundTouchBarController()
 
+    /// Control Strip item is installed.
     @Published private(set) var isEnabled = false
-    @Published private(set) var isPresented = false
+    /// User wants the expanded system-modal bar visible (may lag hardware until re-asserted).
+    @Published private(set) var wantsPresented = false
     @Published private(set) var lastError: String?
 
     private let itemFactory = TouchBarItemFactory()
     private var systemModalTouchBar: NSTouchBar?
     private var controlStripItem: NSCustomTouchBarItem?
     private var refreshObserver: NSObjectProtocol?
-    private var cancellables = Set<AnyCancellable>()
+    private var workspaceObserver: NSObjectProtocol?
+    private var reassertWorkItem: DispatchWorkItem?
+    private var lastPresentAt: Date?
 
     override init() {
         super.init()
@@ -36,11 +41,24 @@ final class BackgroundTouchBarController: NSObject, ObservableObject, NSTouchBar
                 self?.itemFactory.refreshVisibleControls()
             }
         }
+
+        workspaceObserver = NSWorkspace.shared.notificationCenter.addObserver(
+            forName: NSWorkspace.didActivateApplicationNotification,
+            object: nil,
+            queue: .main
+        ) { [weak self] notification in
+            Task { @MainActor in
+                self?.handleApplicationActivation(notification)
+            }
+        }
     }
 
     deinit {
         if let refreshObserver {
             NotificationCenter.default.removeObserver(refreshObserver)
+        }
+        if let workspaceObserver {
+            NSWorkspace.shared.notificationCenter.removeObserver(workspaceObserver)
         }
     }
 
@@ -52,7 +70,8 @@ final class BackgroundTouchBarController: NSObject, ObservableObject, NSTouchBar
         PlateauTouchBarPrivateAPI.unavailabilityReason()
     }
 
-    func enable() {
+    /// Install Control Strip item and present the system-modal Touch Bar.
+    func enable(presentModal: Bool = true) {
         lastError = nil
 
         guard isAPIAvailable else {
@@ -61,43 +80,28 @@ final class BackgroundTouchBarController: NSObject, ObservableObject, NSTouchBar
             return
         }
 
-        if controlStripItem == nil {
-            let item = NSCustomTouchBarItem(identifier: TouchBarIdentifiers.controlStripItem)
-            // Prefer a short title for Control Strip reliability across SF Symbol versions.
-            let button = NSButton(
-                title: "⛰",
-                target: self,
-                action: #selector(controlStripPressed(_:))
-            )
-            button.toolTip = "Plateau"
-            item.view = button
-            controlStripItem = item
-        }
+        installControlStripItemIfNeeded()
+        guard controlStripItem != nil else { return }
 
-        guard let controlStripItem else { return }
-
-        PlateauTouchBarPrivateAPI.setSystemModalShowsCloseBoxWhenFrontMost(true)
-        PlateauTouchBarPrivateAPI.addSystemTrayItem(controlStripItem)
-
-        let presenceOK = PlateauTouchBarPrivateAPI.setControlStripPresence(
-            true,
-            forIdentifier: TouchBarIdentifiers.controlStripItem
-        )
-        if !presenceOK {
-            lastError = "Control Strip presence function unresolved."
-            return
-        }
+        PlateauTouchBarPrivateAPI.setSystemModalShowsCloseBoxWhenFrontMost(false)
+        assertControlStripPresence()
 
         isEnabled = true
-        presentSystemModal(fromControlStrip: false)
+        if presentModal {
+            wantsPresented = true
+            presentSystemModal(reason: "enable")
+        }
     }
 
-    func dismiss() {
-        lastError = nil
+    /// Remove Control Strip item and any modal presentation (used on quit / full disable).
+    func teardown() {
+        reassertWorkItem?.cancel()
+        reassertWorkItem = nil
+        wantsPresented = false
+
         if let bar = systemModalTouchBar {
             PlateauTouchBarPrivateAPI.dismissSystemModalTouchBar(bar)
         }
-        isPresented = false
 
         if let controlStripItem {
             PlateauTouchBarPrivateAPI.setControlStripPresence(
@@ -107,45 +111,136 @@ final class BackgroundTouchBarController: NSObject, ObservableObject, NSTouchBar
             PlateauTouchBarPrivateAPI.removeSystemTrayItem(controlStripItem)
         }
 
-        systemModalTouchBar = nil
+        // Keep the cached bar/item instances for faster re-enable, but mark disabled.
         isEnabled = false
+        lastError = nil
     }
 
-    func presentSystemModal(fromControlStrip: Bool) {
-        guard isEnabled || fromControlStrip else { return }
+    /// Collapse the modal bar so the frontmost app’s normal Touch Bar returns,
+    /// while leaving the Control Strip Plateau item for reopen.
+    func dismissModalKeepingControlStrip() {
+        guard isEnabled else { return }
+        wantsPresented = false
+        reassertWorkItem?.cancel()
+
+        if let bar = systemModalTouchBar {
+            PlateauTouchBarPrivateAPI.dismissSystemModalTouchBar(bar)
+        }
+        assertControlStripPresence()
+    }
+
+    func presentFromControlStrip() {
+        guard isEnabled || controlStripItem != nil else {
+            enable(presentModal: true)
+            return
+        }
+        if !isEnabled {
+            isEnabled = true
+        }
+        assertControlStripPresence()
+        wantsPresented = true
+        presentSystemModal(reason: "controlStrip")
+    }
+
+    @objc private func controlStripPressed(_ sender: Any?) {
+        // Never activate Plateau from the Control Strip.
+        presentFromControlStrip()
+    }
+
+    @objc private func dismissPresentedTouchBar(_ sender: Any?) {
+        dismissModalKeepingControlStrip()
+    }
+
+    private func handleApplicationActivation(_ notification: Notification) {
+        guard isEnabled else { return }
+
+        // Ignore activation of Plateau itself for re-present storms; still fine to re-assert.
+        let activated = notification.userInfo?[NSWorkspace.applicationUserInfoKey] as? NSRunningApplication
+        let isPlateau = activated?.bundleIdentifier == Bundle.main.bundleIdentifier
+
+        assertControlStripPresence()
+
+        guard wantsPresented else { return }
+        if isPlateau {
+            // Soft re-assert without delaying when we are frontmost.
+            presentSystemModal(reason: "plateauActive")
+            return
+        }
+
+        scheduleReassert()
+    }
+
+    private func scheduleReassert() {
+        reassertWorkItem?.cancel()
+        let work = DispatchWorkItem { [weak self] in
+            Task { @MainActor in
+                guard let self, self.isEnabled, self.wantsPresented else { return }
+                self.assertControlStripPresence()
+                self.presentSystemModal(reason: "appSwitch")
+            }
+        }
+        reassertWorkItem = work
+        // Allow TouchBarServer to finish the app-switch transition before re-presenting.
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.1, execute: work)
+    }
+
+    private func presentSystemModal(reason: String) {
         guard isAPIAvailable else {
             lastError = unavailabilityReason
             return
         }
 
-        let bar = makeSystemModalTouchBar()
-        systemModalTouchBar = bar
+        installControlStripItemIfNeeded()
+        assertControlStripPresence()
+
+        let bar = cachedSystemModalTouchBar()
+        // Avoid hammering the Touch Bar server (can rate-limit clients).
+        if let lastPresentAt, Date().timeIntervalSince(lastPresentAt) < 0.05, reason == "appSwitch" {
+            return
+        }
+
         PlateauTouchBarPrivateAPI.presentSystemModalTouchBar(
             bar,
+            placement: 0,
             systemTrayItemIdentifier: TouchBarIdentifiers.controlStripItem
         )
-        isPresented = true
+        lastPresentAt = Date()
+        wantsPresented = true
         itemFactory.refreshVisibleControls()
     }
 
-    @objc private func controlStripPressed(_ sender: Any?) {
-        // Do not activate the main window.
-        if isPresented {
-            // Toggle minimize/restore style behaviour: re-present if already dismissed visually.
-            presentSystemModal(fromControlStrip: true)
-        } else {
-            presentSystemModal(fromControlStrip: true)
+    private func installControlStripItemIfNeeded() {
+        if controlStripItem == nil {
+            let item = NSCustomTouchBarItem(identifier: TouchBarIdentifiers.controlStripItem)
+            let button = NSButton(
+                title: "⛰",
+                target: self,
+                action: #selector(controlStripPressed(_:))
+            )
+            button.toolTip = "Plateau"
+            button.refusesFirstResponder = true
+            item.view = button
+            controlStripItem = item
+        }
+
+        guard let controlStripItem else { return }
+        PlateauTouchBarPrivateAPI.addSystemTrayItem(controlStripItem)
+    }
+
+    private func assertControlStripPresence() {
+        let ok = PlateauTouchBarPrivateAPI.setControlStripPresence(
+            true,
+            forIdentifier: TouchBarIdentifiers.controlStripItem
+        )
+        if !ok {
+            lastError = "Control Strip presence function unresolved."
         }
     }
 
-    @objc private func dismissPresentedTouchBar(_ sender: Any?) {
-        if let bar = systemModalTouchBar {
-            PlateauTouchBarPrivateAPI.minimizeSystemModalTouchBar(bar)
+    private func cachedSystemModalTouchBar() -> NSTouchBar {
+        if let systemModalTouchBar {
+            return systemModalTouchBar
         }
-        isPresented = false
-    }
-
-    private func makeSystemModalTouchBar() -> NSTouchBar {
         let bar = NSTouchBar()
         bar.delegate = self
         bar.customizationIdentifier = TouchBarIdentifiers.systemModalBar
@@ -156,6 +251,7 @@ final class BackgroundTouchBarController: NSObject, ObservableObject, NSTouchBar
             TouchBarIdentifiers.playPause,
             TouchBarIdentifiers.dismiss
         ]
+        systemModalTouchBar = bar
         return bar
     }
 

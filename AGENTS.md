@@ -45,4 +45,6 @@ The defining feature is a persistent, interactive Touch Bar experience while the
 
 ## Current phase
 
-Stop at the active phase boundary. P01 is foundation + Touch Bar PoC only. Do not implement the full timer product, Pip animations, settings persistence, or release packaging unless asked.
+Stop at the active phase boundary. P02 is the functional focus companion plus mandatory fixes for the five P01 hardware Touch Bar failures. Do not implement Pip animations or release packaging unless asked.
+
+Never mark the five P01 FAIL hardware behaviours as passed without new owner confirmation on physical Touch Bar hardware.
