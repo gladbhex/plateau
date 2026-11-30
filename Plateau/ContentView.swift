@@ -10,7 +10,6 @@ struct ContentView: View {
     @ObservedObject private var preferences = PlateauPreferences.shared
     @ObservedObject private var backgroundTouchBar = BackgroundTouchBarController.shared
 
-    @State private var showSettings = false
     @State private var showAbout = false
     @State private var celebrationToken = 0
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
@@ -22,25 +21,31 @@ struct ContentView: View {
             VStack(spacing: 12) {
                 header
                 timerHero
-                phaseContent
-                    .animation(reduceMotion ? nil : .easeInOut(duration: 0.28), value: session.phase)
+                if session.phase == .idle {
+                    phaseContent
+                        .animation(reduceMotion ? nil : .easeInOut(duration: 0.28), value: session.phase)
+                } else {
+                    // Running/paused have fewer controls — distribute remaining height
+                    // so actions sit nearer the landscape without resizing the window.
+                    Spacer(minLength: 16)
+                    phaseContent
+                        .animation(reduceMotion ? nil : .easeInOut(duration: 0.28), value: session.phase)
+                    Spacer(minLength: 28)
+                }
             }
             .padding(.horizontal, PlateauTheme.contentPadding)
             .padding(.top, 34)
-            .padding(.bottom, 16)
+            .padding(.bottom, session.phase == .idle ? 16 : 12)
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
         }
         .frame(width: PlateauTheme.windowWidth)
         .frame(minHeight: PlateauTheme.windowMinHeight)
         .clipped()
-        .sheet(isPresented: $showSettings) {
-            SettingsView()
-        }
         .sheet(isPresented: $showAbout) {
             AboutView()
         }
         .onReceive(NotificationCenter.default.publisher(for: .plateauOpenSettings)) { _ in
-            showSettings = true
+            AppDelegate.openSettingsWindow()
         }
         .onReceive(NotificationCenter.default.publisher(for: .plateauOpenAbout)) { _ in
             showAbout = true
@@ -88,7 +93,7 @@ struct ContentView: View {
             Spacer(minLength: 4)
 
             Button {
-                showSettings = true
+                AppDelegate.openSettingsWindow()
             } label: {
                 Image(systemName: "gearshape")
                     .font(.system(size: 13, weight: .semibold))

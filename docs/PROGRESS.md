@@ -83,6 +83,46 @@ Owner UAT on 0.4.1 found layout overflow, clipped durations/presets, edge-to-edg
 6. Light + dark look correct; Tagline only in header
 7. **Regression:** timer, prefs, menu bar, Touch Bar presentation unchanged
 
+## Completed (P05-B)
+
+P05-A.1 accepted. Final local installable release candidate.
+
+### P05 feature status (inspected — reuse, no duplicates)
+
+| Feature | Status |
+|---------|--------|
+| Pip breathing + celebration | Present (`PipView`) |
+| Reduce Motion / animation preference | Present |
+| Completion sounds (`Glass`/`Purr`) | Present (`CompletionFeedback`) |
+| Local UserNotifications | Present |
+| Launch at login (`SMAppService` 13+) | Present |
+| About Plateau | Present |
+| Sleep/wake pause | Present |
+| Build / package scripts | Present |
+| Debug command bus `#if DEBUG` | Present |
+
+### P05-B work
+
+- [x] Settings scene (380×580) so every Companion row including Open at login is reachable
+- [x] Running/paused vertical balance (Spacers; stable window size)
+- [x] Sleep-pause unit coverage + countdown format tests (17 total)
+- [x] Version **0.5.0**, build **8**
+- [x] Universal Release + DMG + sha256 (`dist/Plateau-0.5.0-build8.dmg`)
+- [x] Docs / screenshots refreshed
+- [x] Local commit; **no** remote publish
+
+## P05-B owner UAT checklist
+
+1. Open `dist/Plateau-0.5.0-build8.dmg`; drag to Applications; launch (right-click Open if needed)
+2. About shows **0.5.0 (8)** and illustrated icon
+3. Settings scrolls; every Companion row reachable including Open at login
+4. Idle layout margins / Settings gear / presets still correct (P05-A.1)
+5. Focus → Pause → Resume → Skip → Stop; continuous cycles optional
+6. Optional sound/notification once on genuine completion; skip/stop silent
+7. Sleep during focus leaves session paused after wake (manual)
+8. **Regression:** P02 Touch Bar 16 PASS behaviours still hold
+9. Quit cleanly; preferences survive relaunch
+
 ## Next
 
-Public open-source publication (GitHub remote, Developer ID, notarisation) only with explicit owner approval. Do not treat P05-A as fully accepted until P05-A.1 UAT passes.
+Public open-source publication (GitHub remote, Developer ID, notarisation) only with explicit owner approval after UAT of this packaged candidate.

@@ -2,8 +2,6 @@
 //  PlateauApp.swift
 //  Plateau
 //
-//  Version 0.1.0 (1) — Touch Bar feasibility proof of concept.
-//
 
 import SwiftUI
 
@@ -12,10 +10,18 @@ struct PlateauApp: App {
     @NSApplicationDelegateAdaptor(AppDelegate.self) private var appDelegate
 
     var body: some Scene {
-        // Window is created from AppDelegate so we also keep a menu-bar presence
-        // after the welcome window closes.
+        // Native Settings scene (⌘,) — same view as the in-window sheet.
         Settings {
             SettingsView()
+        }
+        .commands {
+            // Replace the system About panel with Plateau's custom About sheet.
+            CommandGroup(replacing: .appInfo) {
+                Button("About Plateau") {
+                    AppDelegate.sharedShowWindow()
+                    NotificationCenter.default.post(name: .plateauOpenAbout, object: nil)
+                }
+            }
         }
     }
 }

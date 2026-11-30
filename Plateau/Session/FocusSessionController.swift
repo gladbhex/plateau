@@ -48,7 +48,7 @@ final class FocusSessionController: ObservableObject {
     }
 
     /// Pads minutes to two digits under 100 (e.g. 05:00); keeps full minutes beyond that (e.g. 120:00).
-    static func formatCountdown(seconds: Int) -> String {
+    nonisolated static func formatCountdown(seconds: Int) -> String {
         let total = max(seconds, 0)
         let minutes = total / 60
         let secs = total % 60

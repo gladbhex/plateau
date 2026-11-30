@@ -1,5 +1,28 @@
 # Changelog
 
+## 0.5.0 (build 8) — 2026-11-30
+
+First local installable release candidate.
+
+### Fixed
+- Settings clipping of Companion rows — opens the native Settings scene (380×580) with Done; ⌘, / gear / menu
+- Running/paused vertical balance above the landscape footer
+
+### Verified
+- Pip animation, completion celebration, Reduce Motion, sounds, local notifications
+- Launch at login (`SMAppService`, macOS 13+), About, sleep/wake pause
+- Universal Release packaging via `scripts/build.sh` / `scripts/package.sh`
+- Debug command bus excluded from Release (`#if DEBUG`)
+
+### Changed
+- Version **0.5.0** / build **8**
+- Automated tests: **17**
+
+### Notes
+- Ad-hoc signed; **not notarised**
+- Private Touch Bar APIs — not App Store suitable
+- No remote GitHub publish in this milestone
+
 ## 0.4.2 (build 7) — 2026-11-30
 
 ### Fixed
@@ -34,30 +57,7 @@
 
 ## 0.4.0 (build 5) — 2026-11-30
 
-Local release candidate.
-
-### Added
-
-- Lightweight Pip motion (breathing / blink / celebrate) with Reduce Motion + preference
-- Optional completion sounds (system `Glass` / `Purr`) on genuine phase ends
-- Optional local UserNotifications for focus/break completion
-- Launch at login via `SMAppService` (macOS 13+; off by default)
-- About Plateau sheet (version from bundle metadata, privacy/MIT blurb)
-- Sleep auto-pauses active sessions so sleep time is not counted as focus
-- `scripts/build.sh` and `scripts/package.sh` → universal Release app + DMG
-- `docs/RELEASE.md` installation and signing notes
-
-### Changed
-
-- Session timer tick reduced to 1 Hz (deadline-based engine unchanged)
-- Debug distributed command bus compiled out of Release (`#if DEBUG`)
-- Version **0.4.0** / build **5**; Info.plist uses `$(MARKETING_VERSION)` / `$(CURRENT_PROJECT_VERSION)`
-
-### Notes
-
-- P02 Touch Bar private bridge untouched
-- Packaging uses ad-hoc codesign; not notarised
-- Automated tests: 15
+Local release candidate features (sounds, notifications, login item, About, sleep/wake, packaging scripts).
 
 ## 0.3.0 (build 4) — 2026-11-30
 

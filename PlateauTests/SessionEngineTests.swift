@@ -157,4 +157,29 @@ final class SessionEngineTests: XCTestCase {
         restarted.startFocus(at: start.addingTimeInterval(10))
         XCTAssertEqual(restarted.phase, .focus)
     }
+
+    /// Sleep handling calls `pause()`; sleeping time must not advance remaining duration.
+    func testPauseFreezesRemainingAcrossWallClockGap() {
+        var engine = SessionEngine(focusDuration: 100, breakDuration: 50)
+        let start = Date(timeIntervalSince1970: 12_000)
+        engine.startFocus(at: start)
+        engine.pause(at: start.addingTimeInterval(20))
+
+        let duringSleep = engine.snapshot(at: start.addingTimeInterval(20 + 3_600))
+        XCTAssertEqual(duringSleep.phase, .paused)
+        XCTAssertEqual(duringSleep.remainingSeconds, 80)
+        XCTAssertEqual(duringSleep.progress, 0.2, accuracy: 0.001)
+
+        engine.resume(at: start.addingTimeInterval(20 + 3_600))
+        let afterWake = engine.snapshot(at: start.addingTimeInterval(20 + 3_600 + 10))
+        XCTAssertEqual(afterWake.phase, .focus)
+        XCTAssertEqual(afterWake.remainingSeconds, 70)
+    }
+
+    func testCountdownFormatPadsMinutesUnderOneHundred() {
+        XCTAssertEqual(FocusSessionController.formatCountdown(seconds: 5 * 60), "05:00")
+        XCTAssertEqual(FocusSessionController.formatCountdown(seconds: 90 * 60), "90:00")
+        XCTAssertEqual(FocusSessionController.formatCountdown(seconds: 120 * 60), "120:00")
+        XCTAssertEqual(FocusSessionController.formatCountdown(seconds: 61), "01:01")
+    }
 }

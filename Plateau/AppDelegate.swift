@@ -207,7 +207,15 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
     @objc private func openSettingsMenu(_ sender: Any?) {
         showWelcomeWindow()
-        NotificationCenter.default.post(name: .plateauOpenSettings, object: nil)
+        Self.openSettingsWindow()
+    }
+
+    /// Opens the SwiftUI Settings scene (reliable height + scrolling).
+    static func openSettingsWindow() {
+        NSApp.activate(ignoringOtherApps: true)
+        DispatchQueue.main.async {
+            _ = NSApp.sendAction(Selector(("showSettingsWindow:")), to: nil, from: nil)
+        }
     }
 
     @objc private func openAboutMenu(_ sender: Any?) {

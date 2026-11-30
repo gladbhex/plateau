@@ -2,16 +2,16 @@
 
 ## Version
 
-- Marketing: **0.4.0**
-- Build: **5**
+- Marketing: **0.5.0**
+- Build: **8**
 - Bundle ID: `dev.arkmedes.plateau`
 
 ## Install from DMG
 
-1. Open `dist/Plateau-0.4.0-build5.dmg`.
+1. Open `dist/Plateau-0.5.0-build8.dmg`.
 2. Drag **Plateau** into **Applications**.
 3. Launch from Applications (first launch of an ad-hoc signed build may require right-click → Open).
-4. Uninstall: quit Plateau, delete `Plateau.app` from Applications.
+4. Uninstall: quit Plateau, delete `Plateau.app` from Applications. Optional: remove `defaults` domain `dev.arkmedes.plateau`.
 
 ## Build from source
 
@@ -31,12 +31,12 @@ Brand icons: `swift scripts/generate_brand_icons.swift "$(pwd)"`
 
 ## Tested configuration
 
-- Development / packaging host: Intel MacBookPro16,2
+- Development / packaging host: Intel MacBookPro16,2 (physical Touch Bar)
 - Tooling: Xcode with macOS 26.x SDK
 - Deployment target: macOS 12.0
-- Universal binary: `x86_64` + `arm64` (verified with `lipo`)
+- Universal binary: `x86_64` + `arm64` (verified with `lipo` on the Release artifact)
 
-Runtime compatibility with every macOS 12+ machine is not claimed beyond the deployment target and this host’s validation.
+Apple Silicon runtime and older macOS runtimes are not claimed beyond the deployment target unless separately exercised.
 
 ## Signing & notarisation
 
@@ -58,3 +58,5 @@ No accounts, analytics, network features, or remote notifications. Optional loca
 - Launch at login uses `SMAppService` (macOS 13+); earlier systems show the toggle disabled.
 - Login items often need the app installed under `/Applications`.
 - Completion sounds use built-in system sounds (`Glass`, `Purr`).
+- App icon master resolution is limited by the supplied concept artwork.
+- Unused animation frame archives are not bundled (source-only under `plateau-assets/`).

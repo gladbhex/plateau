@@ -36,4 +36,4 @@ Defining feature: persistent interactive Touch Bar while the user works in other
 
 ## Current phase
 
-Stop after the active phase. **P05-A.1** is critical main-window layout correction (v0.4.2). Do not package a new DMG or publish remotely until the owner accepts the visual pass.
+Stop after the active phase. **P05-B** is the final local installable release candidate (v0.5.0). Package locally with `scripts/build.sh` / `scripts/package.sh`. Do not create a remote repository or publish until the owner explicitly approves.

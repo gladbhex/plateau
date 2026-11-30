@@ -37,8 +37,10 @@ A small sprout companion named **Pip** sits inside the timer with phase-aware ex
 - **P02:** Functional focus companion — **accepted** (16 PASS hardware UAT)
 - **P03:** Premium native glass UI / Pip / settings — visual milestone `0.2.0`
 - **P04:** Brand asset system, Plateau Track, Pip/settings polish — `0.3.0`
-- **P05:** Local release candidate — sounds, notifications, login item, packaging — `0.4.0`
+- **P05:** Local release candidate features — sounds, notifications, login item, packaging — `0.4.0`
+- **P05-A / A.1:** Premium artwork + main-window layout correction — `0.4.1` / `0.4.2`
+- **P05-B:** Final local installable release candidate — `0.5.0`
 
 ## Open-source model
 
-Intended licence: **MIT**. Hobby-friendly, readable codebase. Local DMG only until owner approves public publication.
+Licence: **MIT** (code). Artwork provenance documented in `docs/ASSETS.md`. Local DMG only until owner approves public publication.
