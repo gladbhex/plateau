@@ -1,5 +1,20 @@
 # Changelog
 
+## 0.4.2 (build 7) — 2026-11-30
+
+### Fixed
+- Main-window horizontal overflow caused by landscape `scaledToFill` intrinsic width
+- Missing Settings gear in the header (layout priority + traffic-light clearance)
+- Preset / duration / primary-button clipping past content margins
+- Excess vertical whitespace between timer and duration controls
+
+### Changed
+- Compact content width (~410pt) with consistent 20pt horizontal padding
+- Duration row as equal-width Focus/Break step cards
+- Contextual copy below the timer (tagline stays in the header only)
+- Countdown pads minutes under 100 (`05:00`)
+- Version **0.4.2** / build **7**
+
 ## 0.4.1 (build 6) — 2026-11-30
 
 ### Added

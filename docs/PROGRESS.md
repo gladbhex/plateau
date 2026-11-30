@@ -59,6 +59,30 @@ Owner advanced to P05 (local release candidate) without recording a separate FAI
 6. Animations calm; Reduce Motion / preference respected
 7. **Regression:** P02 Touch Bar lifecycle + P05 preferences still work
 
+## Completed (P05-A.1)
+
+Owner UAT on 0.4.1 found layout overflow, clipped durations/presets, edge-to-edge primary button, and a missing Settings gear. Targeted correction only — artwork and Touch Bar lifecycle preserved.
+
+- [x] Root cause: landscape `scaledToFill` inflated intrinsic width; header Settings lost layout priority vs traffic-light spacer
+- [x] Bounded `LandscapeFooter` (clear frame + clipped overlay)
+- [x] Restored header Settings gear (visible all phases)
+- [x] Consistent ~410×~580–612 content window, 20pt horizontal padding
+- [x] Flexible preset row + equal Focus/Break duration cards
+- [x] Distinct contextual messages; padded countdown (`05:00`)
+- [x] Screenshots refreshed; tests 15/15
+- [x] Version **0.4.2**, build **7**
+- [x] Local commit; no DMG / remote publish
+
+## P05-A.1 owner UAT checklist
+
+1. Entire idle UI fits inside the window with even left/right margins
+2. Settings gear visible and opens existing Settings
+3. Presets and duration values never clip; long values (90m / 180m) still fit
+4. Start / Pause / Resume / Skip / Stop stay inside content margins
+5. Landscape decorative only — does not widen the window
+6. Light + dark look correct; Tagline only in header
+7. **Regression:** timer, prefs, menu bar, Touch Bar presentation unchanged
+
 ## Next
 
-Public open-source publication (GitHub remote, Developer ID, notarisation) only with explicit owner approval.
+Public open-source publication (GitHub remote, Developer ID, notarisation) only with explicit owner approval. Do not treat P05-A as fully accepted until P05-A.1 UAT passes.

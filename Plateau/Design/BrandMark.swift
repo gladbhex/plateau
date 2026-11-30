@@ -134,16 +134,22 @@ struct LandscapeFooter: View {
     }
 
     var body: some View {
-        Image(imageName)
-            .resizable()
-            .interpolation(.high)
-            .scaledToFill()
+        // Color.clear establishes bounded layout size so scaledToFill cannot
+        // inflate the window's intrinsic width (P05-A.1 overflow root cause).
+        Color.clear
+            .frame(maxWidth: .infinity)
             .frame(height: height)
+            .overlay(
+                Image(imageName)
+                    .resizable()
+                    .interpolation(.high)
+                    .scaledToFill()
+            )
             .clipped()
-            .opacity(colorScheme == .dark ? 0.55 : 0.72)
+            .opacity(colorScheme == .dark ? 0.50 : 0.62)
             .mask(
                 LinearGradient(
-                    colors: [.clear, .black.opacity(0.55), .black.opacity(0.9)],
+                    colors: [.clear, .black.opacity(0.35), .black.opacity(0.85)],
                     startPoint: .top,
                     endPoint: .bottom
                 )

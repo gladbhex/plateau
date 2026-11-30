@@ -19,20 +19,20 @@ struct ContentView: View {
         ZStack {
             PlateauBackground(phase: session.phase, pausedFrom: session.pausedFrom)
 
-            VStack(spacing: 16) {
+            VStack(spacing: 12) {
                 header
                 timerHero
                 phaseContent
                     .animation(reduceMotion ? nil : .easeInOut(duration: 0.28), value: session.phase)
-                Spacer(minLength: 4)
             }
             .padding(.horizontal, PlateauTheme.contentPadding)
-            // fullSizeContentView draws under traffic lights — clear the titlebar.
-            .padding(.top, 36)
-            .padding(.bottom, 18)
+            .padding(.top, 34)
+            .padding(.bottom, 16)
+            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
         }
         .frame(width: PlateauTheme.windowWidth)
-        .frame(minHeight: 580)
+        .frame(minHeight: PlateauTheme.windowMinHeight)
+        .clipped()
         .sheet(isPresented: $showSettings) {
             SettingsView()
         }
@@ -63,24 +63,29 @@ struct ContentView: View {
 
     private var header: some View {
         HStack(alignment: .center, spacing: 10) {
-            // Clear traffic-light cluster (fullSizeContentView).
-            Color.clear.frame(width: 52, height: 1)
+            // Traffic lights sit in the transparent titlebar; keep content clear of them.
+            Color.clear.frame(width: 48, height: 1)
 
             BrandMarkView(
-                size: 36,
+                size: 32,
                 accent: PlateauTheme.accent(for: session.phase, pausedFrom: session.pausedFrom),
                 style: .tile
             )
+            .layoutPriority(1)
 
-            VStack(alignment: .leading, spacing: 2) {
+            VStack(alignment: .leading, spacing: 1) {
                 Text("Plateau")
-                    .font(.system(size: 20, weight: .semibold, design: .rounded))
+                    .font(.system(size: 18, weight: .semibold, design: .rounded))
+                    .lineLimit(1)
                 Text("A little space to focus.")
                     .font(.system(size: 11, weight: .regular, design: .rounded))
                     .foregroundStyle(.secondary)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.85)
             }
+            .layoutPriority(1)
 
-            Spacer(minLength: 8)
+            Spacer(minLength: 4)
 
             Button {
                 showSettings = true
@@ -88,12 +93,14 @@ struct ContentView: View {
                 Image(systemName: "gearshape")
                     .font(.system(size: 13, weight: .semibold))
                     .foregroundStyle(.secondary)
-                    .frame(width: 30, height: 30)
+                    .frame(width: 28, height: 28)
+                    .contentShape(Circle())
             }
             .buttonStyle(.plain)
             .background(Circle().fill(Color.primary.opacity(0.06)))
             .help("Settings")
             .accessibilityLabel("Settings")
+            .layoutPriority(2)
         }
     }
 
@@ -106,36 +113,33 @@ struct ContentView: View {
             completed: session.justCompletedCycle
         )
 
-        return GlassSurface(padding: 16) {
-            VStack(spacing: 10) {
+        return GlassSurface(padding: 14) {
+            VStack(spacing: 8) {
                 ZStack {
-                    CircularProgressView(progress: progressValue, accent: accent, lineWidth: 11)
-                        .frame(width: 236, height: 236)
+                    CircularProgressView(progress: progressValue, accent: accent, lineWidth: 10)
+                        .frame(width: 220, height: 220)
 
-                    VStack(spacing: 4) {
+                    VStack(spacing: 2) {
                         PipView(
                             mood: pipMood,
-                            size: 112,
+                            size: 100,
                             animationsEnabled: preferences.pipAnimationEnabled,
                             celebrationToken: celebrationToken
                         )
-                        .offset(y: -4)
 
-                        Text(session.phase == .idle ? session.configuredFocusCountdown : session.countdownText)
-                            .font(.system(size: 40, weight: .ultraLight, design: .rounded))
+                        Text(session.displayCountdown)
+                            .font(.system(size: 36, weight: .ultraLight, design: .rounded))
                             .monospacedDigit()
                             .foregroundStyle(.primary)
-                            .frame(minWidth: 140)
-                            .accessibilityLabel(
-                                "Countdown \(session.phase == .idle ? session.configuredFocusCountdown : session.countdownText)"
-                            )
+                            .accessibilityLabel("Countdown \(session.displayCountdown)")
 
                         Text(session.statusText.uppercased())
                             .font(.system(size: 11, weight: .semibold, design: .rounded))
-                            .tracking(1.3)
+                            .tracking(1.2)
                             .foregroundStyle(accent)
                     }
                 }
+                .frame(maxWidth: .infinity)
 
                 Text(session.friendlyMessage)
                     .font(.system(size: 13, weight: .regular, design: .rounded))
@@ -144,7 +148,7 @@ struct ContentView: View {
                     .frame(maxWidth: .infinity)
 
                 if session.justCompletedCycle && session.phase == .idle {
-                    Text("Nice work — you've earned a moment.")
+                    Text("Nicely done.")
                         .font(.system(size: 12, weight: .medium, design: .rounded))
                         .foregroundStyle(PlateauTheme.focus)
                         .transition(.opacity)
@@ -171,14 +175,14 @@ struct ContentView: View {
     }
 
     private var idleControls: some View {
-        VStack(spacing: 12) {
-            GlassSurface(padding: 14) {
-                VStack(alignment: .leading, spacing: 12) {
+        VStack(spacing: 10) {
+            GlassSurface(padding: 12) {
+                VStack(alignment: .leading, spacing: 10) {
                     Text("Durations")
                         .font(.system(size: 12, weight: .semibold))
                         .foregroundStyle(.secondary)
 
-                    HStack(spacing: 7) {
+                    HStack(spacing: 6) {
                         ForEach(DurationPreset.allCases) { preset in
                             let selected = DurationPreset.matching(
                                 focus: preferences.focusMinutes,
@@ -189,17 +193,19 @@ struct ContentView: View {
                                 session.syncDurationsFromPreferencesIfIdle()
                             } label: {
                                 Text(preset.label)
-                                    .font(.system(size: 12, weight: selected ? .semibold : .medium, design: .rounded))
+                                    .font(.system(size: 11, weight: selected ? .semibold : .medium, design: .rounded))
+                                    .lineLimit(1)
+                                    .minimumScaleFactor(0.8)
                                     .frame(maxWidth: .infinity)
-                                    .padding(.vertical, 8)
+                                    .padding(.vertical, 7)
                             }
                             .buttonStyle(.plain)
                             .background(
-                                RoundedRectangle(cornerRadius: 10, style: .continuous)
+                                RoundedRectangle(cornerRadius: 9, style: .continuous)
                                     .fill(selected ? PlateauTheme.focus.opacity(0.22) : Color.primary.opacity(0.05))
                             )
                             .overlay(
-                                RoundedRectangle(cornerRadius: 10, style: .continuous)
+                                RoundedRectangle(cornerRadius: 9, style: .continuous)
                                     .strokeBorder(selected ? PlateauTheme.focus.opacity(0.5) : Color.clear, lineWidth: 1)
                             )
                             .help("Focus \(preset.focusMinutes) min, break \(preset.breakMinutes) min")
@@ -208,54 +214,28 @@ struct ContentView: View {
                         }
                     }
 
-                    HStack(spacing: 12) {
-                        compactStepper(title: "Focus", value: $preferences.focusMinutes, range: 1...180)
-                        compactStepper(title: "Break", value: $preferences.breakMinutes, range: 1...60)
+                    HStack(spacing: 8) {
+                        durationCard(title: "Focus", value: $preferences.focusMinutes, range: 1...180)
+                        durationCard(title: "Break", value: $preferences.breakMinutes, range: 1...60)
                     }
                 }
+                .frame(maxWidth: .infinity, alignment: .leading)
             }
 
-            Button {
+            primaryButton(title: "Start focusing", systemImage: nil) {
                 session.startFocus()
                 if backgroundTouchBar.isAPIAvailable {
                     backgroundTouchBar.enable(presentModal: true)
                 }
-            } label: {
-                Text("Start focusing")
-                    .font(.system(size: 15, weight: .semibold, design: .rounded))
-                    .frame(maxWidth: .infinity)
-                    .padding(.vertical, 12)
             }
-            .buttonStyle(.plain)
-            .foregroundStyle(.white)
-            .background(
-                RoundedRectangle(cornerRadius: PlateauTheme.controlRadius, style: .continuous)
-                    .fill(PlateauTheme.focus)
-            )
-            .help("Start a focus session")
-            .keyboardShortcut(.defaultAction)
-            .accessibilityLabel("Start focusing")
         }
     }
 
     private func runningControls(primaryTitle: String, primarySystemImage: String, primaryAction: @escaping () -> Void) -> some View {
-        VStack(spacing: 10) {
-            Button(action: primaryAction) {
-                Label(primaryTitle, systemImage: primarySystemImage)
-                    .font(.system(size: 15, weight: .semibold, design: .rounded))
-                    .frame(maxWidth: .infinity)
-                    .padding(.vertical, 12)
-            }
-            .buttonStyle(.plain)
-            .foregroundStyle(.white)
-            .background(
-                RoundedRectangle(cornerRadius: PlateauTheme.controlRadius, style: .continuous)
-                    .fill(PlateauTheme.accent(for: session.phase, pausedFrom: session.pausedFrom))
-            )
-            .help(primaryTitle)
-            .keyboardShortcut(.defaultAction)
+        VStack(spacing: 8) {
+            primaryButton(title: primaryTitle, systemImage: primarySystemImage, action: primaryAction)
 
-            HStack(spacing: 10) {
+            HStack(spacing: 8) {
                 secondaryButton(title: "Skip", systemImage: "forward.fill") {
                     session.skip()
                 }
@@ -266,12 +246,36 @@ struct ContentView: View {
         }
     }
 
+    private func primaryButton(title: String, systemImage: String?, action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            Group {
+                if let systemImage {
+                    Label(title, systemImage: systemImage)
+                } else {
+                    Text(title)
+                }
+            }
+            .font(.system(size: 15, weight: .semibold, design: .rounded))
+            .frame(maxWidth: .infinity)
+            .padding(.vertical, 11)
+        }
+        .buttonStyle(.plain)
+        .foregroundStyle(.white)
+        .background(
+            RoundedRectangle(cornerRadius: PlateauTheme.controlRadius, style: .continuous)
+                .fill(PlateauTheme.accent(for: session.phase, pausedFrom: session.pausedFrom))
+        )
+        .help(title)
+        .keyboardShortcut(.defaultAction)
+        .accessibilityLabel(title)
+    }
+
     private func secondaryButton(title: String, systemImage: String, action: @escaping () -> Void) -> some View {
         Button(action: action) {
             Label(title, systemImage: systemImage)
                 .font(.system(size: 13, weight: .semibold, design: .rounded))
                 .frame(maxWidth: .infinity)
-                .padding(.vertical, 11)
+                .padding(.vertical, 10)
         }
         .buttonStyle(.plain)
         .foregroundStyle(.primary.opacity(0.85))
@@ -287,17 +291,51 @@ struct ContentView: View {
         .accessibilityLabel(title)
     }
 
-    private func compactStepper(title: String, value: Binding<Int>, range: ClosedRange<Int>) -> some View {
-        VStack(alignment: .leading, spacing: 4) {
+    private func durationCard(title: String, value: Binding<Int>, range: ClosedRange<Int>) -> some View {
+        VStack(alignment: .leading, spacing: 6) {
             Text(title)
                 .font(.system(size: 11, weight: .medium))
                 .foregroundStyle(.secondary)
-            Stepper(value: value, in: range) {
+
+            HStack(spacing: 6) {
+                durationStepButton(systemImage: "minus") {
+                    value.wrappedValue = max(range.lowerBound, value.wrappedValue - 1)
+                }
+                .disabled(session.isRunning || value.wrappedValue <= range.lowerBound)
+
                 Text("\(value.wrappedValue)m")
-                    .font(.system(size: 13, design: .monospaced))
+                    .font(.system(size: 14, weight: .semibold, design: .monospaced))
+                    .frame(maxWidth: .infinity)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.75)
+
+                durationStepButton(systemImage: "plus") {
+                    value.wrappedValue = min(range.upperBound, value.wrappedValue + 1)
+                }
+                .disabled(session.isRunning || value.wrappedValue >= range.upperBound)
             }
         }
+        .padding(10)
         .frame(maxWidth: .infinity, alignment: .leading)
+        .background(
+            RoundedRectangle(cornerRadius: 10, style: .continuous)
+                .fill(Color.primary.opacity(0.04))
+        )
+    }
+
+    private func durationStepButton(systemImage: String, action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            Image(systemName: systemImage)
+                .font(.system(size: 11, weight: .bold))
+                .frame(width: 26, height: 26)
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .background(
+            RoundedRectangle(cornerRadius: 7, style: .continuous)
+                .fill(Color.primary.opacity(0.07))
+        )
+        .disabled(session.isRunning)
     }
 }
 

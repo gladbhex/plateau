@@ -23,8 +23,9 @@ enum PlateauTheme {
     static let earth = Color(red: 0.55, green: 0.48, blue: 0.38)
     static let mist = Color(red: 0.88, green: 0.90, blue: 0.88)
 
-    static let windowWidth: CGFloat = 400
-    static let contentPadding: CGFloat = 22
+    static let windowWidth: CGFloat = 410
+    static let windowMinHeight: CGFloat = 580
+    static let contentPadding: CGFloat = 20
     static let cornerRadius: CGFloat = 18
     static let controlRadius: CGFloat = 12
 
@@ -47,16 +48,13 @@ enum PlateauTheme {
     static func friendlyMessage(for phase: SessionPhase, pausedFrom: SessionPhase? = nil) -> String {
         switch phase {
         case .idle:
-            return "A little space to focus."
+            return "Ready when you are."
         case .focus:
-            return "Settle in. One thing at a time."
+            return "One thing at a time."
         case .breakTime:
             return "Take a little breather."
         case .paused:
-            if pausedFrom == .breakTime {
-                return "Whenever you're ready."
-            }
-            return "Paused — your place is saved."
+            return "Your place is saved."
         }
     }
 }

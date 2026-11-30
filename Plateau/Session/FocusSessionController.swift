@@ -36,9 +36,7 @@ final class FocusSessionController: ObservableObject {
     }
 
     var countdownText: String {
-        let minutes = remainingSeconds / 60
-        let seconds = remainingSeconds % 60
-        return String(format: "%d:%02d", minutes, seconds)
+        Self.formatCountdown(seconds: remainingSeconds)
     }
 
     var displayCountdown: String {
@@ -46,8 +44,18 @@ final class FocusSessionController: ObservableObject {
     }
 
     var configuredFocusCountdown: String {
-        let total = PlateauPreferences.shared.focusMinutes * 60
-        return String(format: "%d:%02d", total / 60, total % 60)
+        Self.formatCountdown(seconds: PlateauPreferences.shared.focusMinutes * 60)
+    }
+
+    /// Pads minutes to two digits under 100 (e.g. 05:00); keeps full minutes beyond that (e.g. 120:00).
+    static func formatCountdown(seconds: Int) -> String {
+        let total = max(seconds, 0)
+        let minutes = total / 60
+        let secs = total % 60
+        if minutes < 100 {
+            return String(format: "%02d:%02d", minutes, secs)
+        }
+        return String(format: "%d:%02d", minutes, secs)
     }
 
     var statusText: String {

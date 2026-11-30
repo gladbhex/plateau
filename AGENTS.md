@@ -36,4 +36,4 @@ Defining feature: persistent interactive Touch Bar while the user works in other
 
 ## Current phase
 
-Stop after the active phase. **P05-A** is premium artwork integration (v0.4.1). Do not package a new DMG or publish remotely until the owner accepts the visual pass.
+Stop after the active phase. **P05-A.1** is critical main-window layout correction (v0.4.2). Do not package a new DMG or publish remotely until the owner accepts the visual pass.

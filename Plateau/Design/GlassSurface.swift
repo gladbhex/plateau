@@ -76,7 +76,7 @@ struct PlateauBackground: View {
 
             VStack {
                 Spacer()
-                LandscapeFooter(phase: phase, pausedFrom: pausedFrom, height: 132)
+                LandscapeFooter(phase: phase, pausedFrom: pausedFrom, height: 118)
             }
         }
         .ignoresSafeArea()
