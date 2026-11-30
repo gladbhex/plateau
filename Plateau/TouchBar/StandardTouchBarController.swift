@@ -46,7 +46,8 @@ final class StandardTouchBarController: NSObject, NSTouchBarDelegate {
             TouchBarIdentifiers.brand,
             TouchBarIdentifiers.progress,
             TouchBarIdentifiers.countdown,
-            TouchBarIdentifiers.playPause
+            TouchBarIdentifiers.playPause,
+            TouchBarIdentifiers.skip
         ]
         itemFactory.refreshVisibleControls()
         return bar

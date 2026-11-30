@@ -1,35 +1,30 @@
 # Changelog
 
-All notable changes to Plateau are documented in this file.
-
-## 0.1.0 (build 2) — 2026-11-30
+## 0.2.0 (build 3) — 2026-11-30
 
 ### Added
 
-- Functional focus/break companion session model (`SessionEngine`, `FocusSessionController`)
-- Configurable focus/break durations with local `UserDefaults` persistence
-- Menu bar countdown and session actions
-- Companion window UI replacing the P01 PoC control board
-- Unit tests for session timing math
+- Premium compact companion window with phase-aware accents
+- Liquid Glass surfaces (macOS 26+) with Material fallback
+- Pip sprout companion (static expressions)
+- Duration presets, settings sheet, continuous-cycle preference
+- Touch Bar visual polish (custom progress, phase colours, skip)
+- Expanded session tests (8) including preference persistence helper
 
-### Fixed
+### Changed
 
-- Targeted fixes for P01 hardware failures around background Touch Bar persistence:
-  - Re-present system-modal Touch Bar after app switches (debounced)
-  - Re-assert Control Strip presence on activation changes
-  - Dismiss yields the normal macOS Touch Bar while keeping the Control Strip item
-  - Control Strip tap reopens without calling `NSApp.activate`
-  - Accessory activation policy when the window is closed to reduce focus stealing
+- Version bump to 0.2.0 to mark the visual milestone
+- Menu bar titles are phase-aware; native menu retained for lifecycle safety
 
 ### Notes
 
-- Version remains `0.1.0`; build number is `2`
-- P02 acceptance still requires owner hardware UAT of the five previously failing Touch Bar behaviours
+- P02 Touch Bar private integration left intact after hardware acceptance
+- Screenshots: `docs/screenshots/`
+
+## 0.1.0 (build 2) — 2026-11-30
+
+Functional focus companion and background Touch Bar persistence fixes.
 
 ## 0.1.0 (build 1) — 2026-11-30
 
-### Added
-
-- Initial native macOS Xcode project (SwiftUI + AppKit)
-- Touch Bar proof of concept and private-API bridge
-- Documentation set and MIT licence intent
+Initial foundation and Touch Bar proof of concept.

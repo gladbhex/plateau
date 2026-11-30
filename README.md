@@ -4,7 +4,7 @@
 
 Plateau is a playful, minimal focus and break timer for MacBook Pro computers with a Touch Bar. Sessions are controlled from a persistent Touch Bar experience and a small macOS menu bar presence.
 
-This repository is at **P02** — functional focus companion (v0.1.0 build 2), including fixes for P01 Touch Bar hardware failures.
+This repository is at **P03** — premium native glass UI (v0.2.0 build 3) on top of the hardware-accepted P02 Touch Bar companion.
 
 ## Requirements
 
@@ -48,15 +48,15 @@ No paid Apple Developer account is required for local Debug builds (ad-hoc signi
 
 The Xcode project uses the standard macOS architecture set (`x86_64` and `arm64`).
 
-## What works in P02
+## What works in P03
 
-- Focus/break sessions with configurable durations (local preferences)
+- Compact premium companion window with Pip, circular progress, and phase moods
+- Liquid Glass on macOS 26+ (Material fallback elsewhere)
+- Focus/break sessions, presets, and local settings
 - Menu bar companion with live countdown
-- Touch Bar progress: fills during focus, drains during break
-- Control Strip + system-modal private API bridge with app-switch re-presentation
-- Dismiss keeps Control Strip for reopen; quit removes Plateau’s Touch Bar items
+- Hardware-accepted persistent Touch Bar (visual polish only in P03)
 
-See [docs/TOUCHBAR.md](docs/TOUCHBAR.md) for API details, P01 hardware results, and outstanding UAT.
+See [docs/TOUCHBAR.md](docs/TOUCHBAR.md) and [docs/PROGRESS.md](docs/PROGRESS.md). Screenshots: [docs/screenshots/](docs/screenshots/).
 
 ### Tests
 

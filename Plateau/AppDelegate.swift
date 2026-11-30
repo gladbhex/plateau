@@ -14,12 +14,15 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     /// When true, Plateau may become active (user opened the window from the menu bar).
     private var allowActivation = false
 
+    private var debugCommandObserver: NSObjectProtocol?
+
     func applicationDidFinishLaunching(_ notification: Notification) {
         // Menu-bar companion by default — reduces Touch Bar–driven activation.
         NSApp.setActivationPolicy(.accessory)
         configureStatusItem()
         attachStandardTouchBarToApplication()
         observeSessionChanges()
+        observeDebugCommands()
 
         if PlateauPreferences.shared.autoEnableTouchBar,
            BackgroundTouchBarController.shared.isAPIAvailable {
@@ -27,6 +30,44 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         }
 
         showWelcomeWindow()
+    }
+
+    /// Lightweight automation hook for local screenshots / validation (no network).
+    private func observeDebugCommands() {
+        debugCommandObserver = DistributedNotificationCenter.default().addObserver(
+            forName: Notification.Name("dev.arkmedes.plateau.command"),
+            object: nil,
+            queue: .main
+        ) { notification in
+            Task { @MainActor in
+                let command = (notification.userInfo?["cmd"] as? String)
+                    ?? (notification.object as? String)
+                    ?? ""
+                switch command {
+                case "start":
+                    FocusSessionController.shared.startFocus()
+                case "pause":
+                    FocusSessionController.shared.pause()
+                case "resume":
+                    FocusSessionController.shared.resume()
+                case "skip":
+                    FocusSessionController.shared.skip()
+                case "stop":
+                    FocusSessionController.shared.stop()
+                case "open":
+                    AppDelegate.sharedShowWindow()
+                default:
+                    break
+                }
+            }
+        }
+    }
+
+    static func sharedShowWindow() {
+        // Best-effort recovery path used by local automation.
+        if let delegate = NSApp.delegate as? AppDelegate {
+            delegate.showWelcomeWindow()
+        }
     }
 
     func applicationWillTerminate(_ notification: Notification) {
@@ -40,8 +81,6 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     }
 
     func applicationDidBecomeActive(_ notification: Notification) {
-        // If activation was not requested (e.g. Touch Bar tap), drop back to accessory
-        // so Cursor/Safari keep keyboard focus and on-screen primacy.
         guard !allowActivation else { return }
         let windowVisible = welcomeWindow?.isVisible == true
         if !windowVisible {
@@ -56,7 +95,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             queue: .main
         ) { [weak self] _ in
             Task { @MainActor in
-                self?.refreshStatusItemTitle()
+                self?.refreshStatusItem()
             }
         }
     }
@@ -67,30 +106,70 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             button.title = "⛰"
             button.toolTip = "Plateau — A little space to focus."
         }
+        statusItem = item
+        rebuildMenu()
+        refreshStatusItem()
+    }
 
+    private func rebuildMenu() {
+        guard let statusItem else { return }
+        let session = FocusSessionController.shared
         let menu = NSMenu()
+
+        let header = NSMenuItem(
+            title: "Plateau · \(session.statusText)",
+            action: nil,
+            keyEquivalent: ""
+        )
+        header.isEnabled = false
+        menu.addItem(header)
+
+        if session.phase != .idle {
+            let countdown = NSMenuItem(
+                title: "Remaining  \(session.countdownText)",
+                action: nil,
+                keyEquivalent: ""
+            )
+            countdown.isEnabled = false
+            menu.addItem(countdown)
+        }
+
+        menu.addItem(NSMenuItem.separator())
         menu.addItem(NSMenuItem(title: "Open Plateau", action: #selector(openPlateauMenu(_:)), keyEquivalent: "o"))
         menu.addItem(NSMenuItem.separator())
-        menu.addItem(NSMenuItem(title: "Start Focus", action: #selector(startFocusMenu(_:)), keyEquivalent: "s"))
-        menu.addItem(NSMenuItem(title: "Play / Pause", action: #selector(toggleSessionMenu(_:)), keyEquivalent: "p"))
+
+        switch session.phase {
+        case .idle:
+            menu.addItem(NSMenuItem(title: "Start Focusing", action: #selector(startFocusMenu(_:)), keyEquivalent: "s"))
+        case .focus, .breakTime:
+            menu.addItem(NSMenuItem(title: "Pause", action: #selector(toggleSessionMenu(_:)), keyEquivalent: "p"))
+        case .paused:
+            menu.addItem(NSMenuItem(title: "Resume", action: #selector(toggleSessionMenu(_:)), keyEquivalent: "p"))
+        }
+
         menu.addItem(NSMenuItem(title: "Skip Phase", action: #selector(skipSessionMenu(_:)), keyEquivalent: "n"))
         menu.addItem(NSMenuItem(title: "Stop", action: #selector(stopSessionMenu(_:)), keyEquivalent: "."))
         menu.addItem(NSMenuItem.separator())
         menu.addItem(NSMenuItem(title: "Show Touch Bar", action: #selector(showTouchBarMenu(_:)), keyEquivalent: "t"))
         menu.addItem(NSMenuItem(title: "Dismiss Touch Bar", action: #selector(dismissTouchBarMenu(_:)), keyEquivalent: "d"))
         menu.addItem(NSMenuItem.separator())
+        menu.addItem(NSMenuItem(title: "Settings…", action: #selector(openSettingsMenu(_:)), keyEquivalent: ","))
         menu.addItem(NSMenuItem(title: "Quit Plateau", action: #selector(quitMenu(_:)), keyEquivalent: "q"))
-        item.menu = menu
-        statusItem = item
-        refreshStatusItemTitle()
+        statusItem.menu = menu
     }
 
-    private func refreshStatusItemTitle() {
+    private func refreshStatusItem() {
         statusItem?.button?.title = FocusSessionController.shared.menuBarTitle
+        rebuildMenu()
     }
 
     @objc private func openPlateauMenu(_ sender: Any?) {
         showWelcomeWindow()
+    }
+
+    @objc private func openSettingsMenu(_ sender: Any?) {
+        showWelcomeWindow()
+        NotificationCenter.default.post(name: .plateauOpenSettings, object: nil)
     }
 
     @objc private func startFocusMenu(_ sender: Any?) {
@@ -134,21 +213,33 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             return
         }
 
-        let rootView = ContentView()
-            .frame(minWidth: 520, minHeight: 600)
+        // Recreate content if window exists but was closed.
+        if let welcomeWindow {
+            welcomeWindow.contentViewController = NSHostingController(rootView: ContentView())
+            welcomeWindow.setContentSize(NSSize(width: PlateauTheme.windowWidth, height: 560))
+            welcomeWindow.makeKeyAndOrderFront(nil)
+            NSApp.activate(ignoringOtherApps: true)
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.3) { [weak self] in
+                self?.allowActivation = false
+            }
+            return
+        }
 
-        let hosting = NSHostingController(rootView: rootView)
+        let hosting = NSHostingController(rootView: ContentView())
         let window = NSWindow(
-            contentRect: NSRect(x: 0, y: 0, width: 560, height: 640),
-            styleMask: [.titled, .closable, .miniaturizable, .resizable, .fullSizeContentView],
+            contentRect: NSRect(x: 0, y: 0, width: PlateauTheme.windowWidth, height: 560),
+            styleMask: [.titled, .closable, .miniaturizable, .fullSizeContentView],
             backing: .buffered,
             defer: false
         )
         window.title = "Plateau"
+        window.titleVisibility = .hidden
         window.titlebarAppearsTransparent = true
         window.isReleasedWhenClosed = false
+        window.isMovableByWindowBackground = true
         window.contentViewController = hosting
         window.delegate = self
+        window.setContentSize(NSSize(width: PlateauTheme.windowWidth, height: 560))
         window.center()
         window.makeKeyAndOrderFront(nil)
         welcomeWindow = window
@@ -166,8 +257,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
 extension AppDelegate: NSWindowDelegate {
     func windowWillClose(_ notification: Notification) {
-        // Return to menu-bar companion mode so Touch Bar use does not keep Plateau active.
         allowActivation = false
         NSApp.setActivationPolicy(.accessory)
     }
+}
+
+extension Notification.Name {
+    static let plateauOpenSettings = Notification.Name("dev.arkmedes.plateau.openSettings")
 }

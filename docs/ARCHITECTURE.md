@@ -1,43 +1,34 @@
-# Architecture — Plateau (P02)
+# Architecture — Plateau (P03)
 
 ## Overview
 
 ```text
 Plateau.app
-├── SwiftUI companion window (ContentView)
+├── SwiftUI companion window (ContentView + SettingsView)
+├── Design/ (theme, glass surfaces, Pip, circular progress, motif)
 ├── AppKit AppDelegate (menu bar, activation policy, window lifecycle)
-├── Session/
-│   ├── SessionEngine            (pure timing math)
-│   ├── FocusSessionController   (live session + notifications)
-│   └── PlateauPreferences       (UserDefaults)
+├── Session/ (SessionEngine, FocusSessionController, PlateauPreferences)
 └── TouchBar/
-    ├── TouchBarPrivateBridge    (isolated private API)
-    ├── BackgroundTouchBarController (Control Strip + system modal)
-    ├── StandardTouchBarController   (frontmost-only public bar)
-    ├── TouchBarItemFactory
-    └── TestAnimationController      (legacy PoC helper; unused by P02 UI)
+    ├── TouchBarPrivateBridge     ← hardware-accepted; do not rewrite lightly
+    ├── BackgroundTouchBarController
+    ├── TouchBarItemFactory + TouchBarProgressView (visual polish)
+    └── StandardTouchBarController
 ```
 
-## Key decisions
+## Visual / glass
 
-| Decision | Choice | Why |
-| --- | --- | --- |
-| Background persistence | Re-present on app switch + reuse one `NSTouchBar` | macOS dismisses system-modal bars on activation changes |
-| Present API | `placement: 0` when available | Community agents use this for function-row modal persistence |
-| User dismiss | `dismissSystemModalTouchBar` + keep Control Strip | Restores normal app Touch Bar; strip remains for reopen |
-| Activation | `.accessory` when window closed; `.regular` when opening UI | Reduces Touch Bar–driven activation of Plateau |
-| Progress model | Fill during focus, drain during break | Product vision |
-| Dependencies | None | Hobby-scale clarity |
+| Platform | Approach |
+| --- | --- |
+| macOS 26+ | SwiftUI `.glassEffect(_:in:)` on compact surfaces |
+| Earlier / Reduce Transparency / Increase Contrast | `.regularMaterial` / opaque control backgrounds |
 
-## Touch Bar lifecycle
+Accent colours follow phase: sage (focus), sky (break), amber (paused).
 
-1. `enable(presentModal:)` installs Control Strip item, asserts presence, presents modal
-2. On `NSWorkspace.didActivateApplicationNotification`, re-assert presence; if `wantsPresented`, debounced re-present
-3. Dismiss control → `dismissModalKeepingControlStrip()` sets `wantsPresented = false`
-4. Control Strip tap → `presentFromControlStrip()` without activating the app
-5. Quit → `teardown()` removes tray item and dismisses modal
+## Session truth
+
+`FocusSessionController` remains the single source of truth for window, menu bar, and Touch Bar.
 
 ## Version
 
-- Marketing: `0.1.0`
-- Build: `2`
+- Marketing: `0.2.0`
+- Build: `3`

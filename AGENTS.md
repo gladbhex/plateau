@@ -6,45 +6,32 @@ Instructions for AI coding agents working on this repository.
 
 Plateau is a small, beautiful, open-source hobby macOS focus/break timer. Tagline: **A little space to focus.**
 
-The defining feature is a persistent, interactive Touch Bar experience while the user works in other apps. Pip (a friendly animated sprout) is planned for a later phase — not in P01.
+Defining feature: persistent interactive Touch Bar while the user works in other apps. Pip is a friendly sprout companion.
 
 ## Non-negotiables
 
 - Native Swift with SwiftUI + AppKit. Prefer zero third-party dependencies.
 - No backend, accounts, analytics, or network features.
-- Do not create remote GitHub repositories, Actions workflows, or publish builds unless the human explicitly asks.
+- Do not create remote GitHub repositories, Actions workflows, or publish builds unless asked.
 - Never modify unrelated projects outside this workspace.
 - Do not disable SIP, Gatekeeper, or other system protections.
 - Do not use `sudo` unless separately authorised.
-- Keep the implementation clean, lightweight, and understandable. Do not over-engineer.
+- Keep the implementation clean, lightweight, and understandable.
 
 ## Touch Bar rules
 
-- Public `NSTouchBar` is fine for foreground-only UI.
-- Background/Control Strip persistence requires private APIs. Keep **all** private API usage inside `Plateau/TouchBar/TouchBarPrivateBridge.*`.
-- Resolve DFR symbols at runtime (`dlopen`/`dlsym`). Fail gracefully — never crash if symbols are missing.
-- Never claim background Touch Bar support based only on a foreground `NSTouchBar`.
-- Touch Bar actions must not unnecessarily activate/bring Plateau to the foreground.
-- The app must remain functional on Macs without Touch Bar hardware.
+- Keep **all** private API usage inside `Plateau/TouchBar/TouchBarPrivateBridge.*`.
+- **P02 hardware-accepted** Control Strip / system-modal behaviour must not be rewritten for cosmetics.
+- Visual Touch Bar changes are fine; presentation lifecycle changes need demonstrated cause.
+- Touch Bar actions must not unnecessarily activate Plateau.
 
 ## Coding principles
 
-- Match existing style. Prefer small, readable types over abstraction layers.
-- Isolate AppKit Touch Bar code from SwiftUI views.
-- Use availability checks for newer APIs; deployment target is macOS 12.0.
-- Temporary development bundle ID: `dev.arkmedes.plateau`.
-- Version format: marketing `0.1.0`, build `1` for P01.
-- Document meaningful behaviour changes in `CHANGELOG.md` and `docs/PROGRESS.md`.
-
-## Documentation map
-
-- `docs/PRODUCT.md` — vision and scope
-- `docs/ARCHITECTURE.md` — structure and decisions
-- `docs/TOUCHBAR.md` — API investigation and risks
-- `docs/PROGRESS.md` — completed work and next phase
+- `FocusSessionController` is the single session source of truth.
+- Deployment target: macOS 12.0 with availability checks for newer APIs (including Liquid Glass on macOS 26+).
+- Bundle ID: `dev.arkmedes.plateau`.
+- Document meaningful behaviour in `CHANGELOG.md` and `docs/PROGRESS.md`.
 
 ## Current phase
 
-Stop at the active phase boundary. P02 is the functional focus companion plus mandatory fixes for the five P01 hardware Touch Bar failures. Do not implement Pip animations or release packaging unless asked.
-
-Never mark the five P01 FAIL hardware behaviours as passed without new owner confirmation on physical Touch Bar hardware.
+Stop after the active phase. P03 is premium native glass UI/UX. Do not start P04 (Pip animation, icon packaging, DMG, publication) unless asked.

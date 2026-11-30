@@ -238,17 +238,16 @@ final class BackgroundTouchBarController: NSObject, ObservableObject, NSTouchBar
     }
 
     private func cachedSystemModalTouchBar() -> NSTouchBar {
-        if let systemModalTouchBar {
-            return systemModalTouchBar
-        }
-        let bar = NSTouchBar()
+        let bar = systemModalTouchBar ?? NSTouchBar()
         bar.delegate = self
         bar.customizationIdentifier = TouchBarIdentifiers.systemModalBar
+        // Visual layout only — private presentation / Control Strip logic is unchanged.
         bar.defaultItemIdentifiers = [
             TouchBarIdentifiers.brand,
             TouchBarIdentifiers.progress,
             TouchBarIdentifiers.countdown,
             TouchBarIdentifiers.playPause,
+            TouchBarIdentifiers.skip,
             TouchBarIdentifiers.dismiss
         ]
         systemModalTouchBar = bar

@@ -40,6 +40,22 @@ final class SessionEngineTests: XCTestCase {
         XCTAssertEqual(snap.progress, 1.0, accuracy: 0.001)
     }
 
+    func testFocusAutomaticallyTransitionsToBreakProgressModel() {
+        // Outstanding P02 validation: focus → break is automatic in the engine.
+        var engine = SessionEngine(focusDuration: 5, breakDuration: 10)
+        let start = Date(timeIntervalSince1970: 9_000)
+        engine.startFocus(at: start)
+
+        let afterFocus = engine.advanced(to: start.addingTimeInterval(5))
+        XCTAssertEqual(afterFocus.phase, .breakTime)
+
+        let midBreak = afterFocus.snapshot(at: start.addingTimeInterval(5 + 5))
+        XCTAssertEqual(midBreak.phase, .breakTime)
+        // Break drains from full toward empty.
+        XCTAssertEqual(midBreak.progress, 0.5, accuracy: 0.001)
+        XCTAssertEqual(midBreak.remainingSeconds, 5)
+    }
+
     func testBreakCompletionReturnsIdle() {
         var engine = SessionEngine(focusDuration: 30, breakDuration: 20)
         let start = Date(timeIntervalSince1970: 4_000)
@@ -73,5 +89,12 @@ final class SessionEngineTests: XCTestCase {
         engine.startFocus(at: Date(timeIntervalSince1970: 6_000))
         engine.skip(at: Date(timeIntervalSince1970: 6_010))
         XCTAssertEqual(engine.phase, .breakTime)
+    }
+
+    func testPreferencesSurviveAcrossUserDefaultsSuite() {
+        // Outstanding P02 validation: preferences persist via UserDefaults.
+        XCTAssertTrue(
+            PlateauPreferencePersistence.roundTrip(suiteName: "dev.arkmedes.plateau.tests.prefs")
+        )
     }
 }

@@ -33,9 +33,10 @@ A small animated sprout character named **Pip** is planned for later versions.
 
 ## Milestone status
 
-- **P01:** Foundation + Touch Bar feasibility (conditionally accepted; 5/10 hardware tests failed)
-- **P02:** Functional focus companion + mandatory fixes for the five failing Touch Bar behaviours
+- **P01:** Foundation + Touch Bar feasibility
+- **P02:** Functional focus companion — **accepted** (16 PASS hardware UAT)
+- **P03:** Premium native glass UI / Pip / settings — visual milestone `0.2.0`
 
 ## Open-source model
 
-Intended licence: **MIT**. Hobby-friendly, readable codebase. No remote publish in P01/P02.
+Intended licence: **MIT**. Hobby-friendly, readable codebase. No remote publish in P01–P03.

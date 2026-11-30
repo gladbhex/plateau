@@ -1,78 +1,68 @@
 # Progress — Plateau
 
-## P01 physical hardware UAT (owner-corrected)
+## P02 physical hardware UAT (owner) — ACCEPTED
 
-### PASS — 5/10
+**Results: 16 PASS, 0 FAIL, 2 NOT TESTED** (later validated in P03 where noted).
 
-- Plateau Control Strip mountain icon appears.
-- Tapping the icon opens Plateau's Touch Bar.
-- Progress bar and countdown are clearly visible.
-- Progress fills and drains correctly.
-- Quitting Plateau removes its custom Touch Bar controls.
+### PASS
 
-### FAIL — 5/10 (mandatory P02 fixes)
-
+- Control Strip mountain icon appears.
+- Tapping the icon opens Plateau’s Touch Bar.
+- Progress and countdown are clearly visible.
+- Progress fills during focus and drains during break.
+- Quitting removes Plateau’s custom Touch Bar controls.
 - Switching to Cursor or Safari keeps Plateau visible.
 - Play/pause works while another application is active.
-- Touch Bar interaction does not activate the Plateau window.
+- Touch Bar interactions do not activate Plateau’s window.
 - Dismiss restores the normal macOS Touch Bar.
 - Plateau can be reopened from the Control Strip.
+- Set durations and start focus from window or menu bar.
+- Menu bar displays a live countdown.
+- Closing the window leaves Plateau running.
+- Rapid application switching causes no flickering or disappearing controls.
+- Manually dismissed Touch Bar stays dismissed when switching apps.
+- Main window, menu bar and Touch Bar remain synchronised.
 
-P01 is conditionally accepted. These five failures are **not** marked passed.
+### NOT TESTED during P02 owner session (validated in P03)
 
-## Completed (P01)
+- Preferences survive quitting and relaunching — **automated + process relaunch check: PASS**
+- Focus automatically transitions to break — **SessionEngine unit test: PASS**
 
-- Native Xcode macOS app, Touch Bar PoC, private API bridge, docs, local git
+All five previously failing background Touch Bar behaviours now pass physical hardware UAT.
 
-## Completed (P02)
+## Completed (P03)
 
-- [x] Recorded corrected P01 hardware PASS/FAIL results
-- [x] Focus/break `SessionEngine` + `FocusSessionController`
-- [x] Local preferences (`UserDefaults`) for focus/break durations + auto-enable Touch Bar
-- [x] Main window companion UI (durations, session controls, Touch Bar controls)
-- [x] Menu bar status with live countdown + session actions
-- [x] Touch Bar wired to real session progress (fill on focus, drain on break)
-- [x] App-switch re-presentation + Control Strip presence re-assert
-- [x] Dismiss keeps Control Strip; reopen via strip; teardown on quit
-- [x] Accessory activation policy when window closed (reduce TB activation)
-- [x] Build number → 2 (version remains 0.1.0)
-- [x] Unit tests for `SessionEngine`
-- [x] Documentation + local commit
+- [x] Recorded P02 acceptance (16 PASS / 0 FAIL / 2 NOT TESTED)
+- [x] Premium compact main window with phase-aware accents
+- [x] Liquid Glass surfaces on macOS 26+ with Material fallback
+- [x] Pip static sprout expressions (idle / focus / break / paused)
+- [x] Circular progress, presets, settings sheet
+- [x] Menu bar refinement (phase-aware titles; native menu retained)
+- [x] Touch Bar visual polish only (progress, colours, skip) — private bridge untouched
+- [x] Outstanding P02 validations covered
+- [x] Screenshots under `docs/screenshots/`
+- [x] Version **0.2.0**, build **3**
+- [x] Tests, universal binary, local commit, launched for UAT
 
 ## Known issues / limitations
 
-- P02 acceptance still requires owner hardware re-test of the five previously failing items
-- Private APIs remain fragile / non–App Store
-- Ad-hoc Debug signing disables hardened runtime
-- If macOS rate-limits aggressive `presentSystemModalTouchBar`, persistence may still flake — debounce is in place; document if hardware still fails
+- Liquid Glass is macOS 26+ only; earlier OS versions use SwiftUI Materials (intentional, designed fallback)
+- Full Pip animation and app icon packaging deferred to P04
+- Screencapture of materials can look flatter than live Glass rendering on device
+- Debug distributed notification `dev.arkmedes.plateau.command` exists for local automation/screenshots
 
-## P02 hardware UAT checklist (owner)
+## P03 owner UAT checklist
 
-### Regression (must remain PASS)
+1. Idle window looks calm and native (light + dark)
+2. Start focusing → Focus accent, Pip concentrates, countdown live
+3. Pause / Resume clear and amber-accented when paused
+4. Break mood is softer blue; copy feels friendly
+5. Settings sheet: durations, continuous cycles, menu bar countdown, auto Touch Bar
+6. Preferences survive quit/relaunch
+7. Focus → break happens automatically after a short focus (or confirm with 1-minute focus)
+8. Menu bar countdown readable; window close does not quit
+9. **Regression:** all 16 P02 Touch Bar / companion PASS items still hold
 
-1. Control Strip mountain icon appears
-2. Tapping the icon opens Plateau’s Touch Bar
-3. Progress bar and countdown clearly visible
-4. Progress fills (focus) and drains (break) correctly
-5. Quitting Plateau removes custom Touch Bar controls
+## Next — P04 recommendation
 
-### Must newly PASS for release acceptance
-
-6. Switch to Cursor or Safari — Plateau Touch Bar stays visible
-7. Play/pause works while another application is active
-8. Touch Bar interaction does **not** activate the Plateau window
-9. Dismiss restores the normal macOS Touch Bar
-10. Plateau can be reopened from the Control Strip
-
-### Companion product checks
-
-11. Configure focus/break durations; Start focus from window or menu bar
-12. Menu bar shows live countdown during a session
-13. Closing the window leaves Plateau running in the menu bar
-14. Preferences persist across relaunch
-
-## Next phase (P03 sketch)
-
-- Pip character / delight polish
-- Richer materials and idle/active Control Strip states
-- Only after P02 hardware acceptance
+Pip animation polish, application icon, and packaging (DMG) — only after P03 visual acceptance. Do not publish remotely yet.
