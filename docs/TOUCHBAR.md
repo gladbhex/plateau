@@ -30,3 +30,7 @@ Previously failing items that now **PASS** on hardware:
 ## Compatibility risks
 
 Private APIs may change; unsuitable for App Store; debounce re-presents to avoid rate-limiting.
+
+## P05 note
+
+No private-bridge changes in the local release candidate. Plateau Track visuals and brand glyph remain. Owner hardware regression for the P02 PASS list is still the acceptance source of truth.

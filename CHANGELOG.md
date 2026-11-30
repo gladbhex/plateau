@@ -1,51 +1,43 @@
 # Changelog
 
-## 0.3.0 (build 4) — 2026-11-30
+## 0.4.0 (build 5) — 2026-11-30
+
+Local release candidate.
 
 ### Added
 
-- Cohesive brand asset system: layered flat-topped plateau mark (`BrandMark`)
-- Production AppIcon set (16–1024) and menu-bar template glyph
-- “Plateau Track” Touch Bar progress — horizon/crest fill (visual only)
-- Pip completed expression; clearer silhouette and moods
+- Lightweight Pip motion (breathing / blink / celebrate) with Reduce Motion + preference
+- Optional completion sounds (system `Glass` / `Purr`) on genuine phase ends
+- Optional local UserNotifications for focus/break completion
+- Launch at login via `SMAppService` (macOS 13+; off by default)
+- About Plateau sheet (version from bundle metadata, privacy/MIT blurb)
+- Sleep auto-pauses active sessions so sleep time is not counted as focus
+- `scripts/build.sh` and `scripts/package.sh` → universal Release app + DMG
+- `docs/RELEASE.md` installation and signing notes
 
 ### Changed
 
-- Main window polish: branded logo tile, crest-tipped timer ring, stronger landscape footer, refined secondary controls
-- Settings sheet: compact grouped glass sections, clearer duration controls
-- Menu bar and Control Strip use the brand mark instead of emoji placeholders
-- Version bump to **0.3.0** (build **4**) for the branding milestone
+- Session timer tick reduced to 1 Hz (deadline-based engine unchanged)
+- Debug distributed command bus compiled out of Release (`#if DEBUG`)
+- Version **0.4.0** / build **5**; Info.plist uses `$(MARKETING_VERSION)` / `$(CURRENT_PROJECT_VERSION)`
 
 ### Notes
 
-- P02 Touch Bar private bridge / lifecycle unchanged
-- Screenshots: `docs/screenshots/`
-- Icon generator: `scripts/generate_brand_icons.swift`
+- P02 Touch Bar private bridge untouched
+- Packaging uses ad-hoc codesign; not notarised
+- Automated tests: 15
+
+## 0.3.0 (build 4) — 2026-11-30
+
+Brand identity: Plateau mark, Track progress, Pip polish.
 
 ## 0.2.0 (build 3) — 2026-11-30
 
-### Added
-
-- Premium compact companion window with phase-aware accents
-- Liquid Glass surfaces (macOS 26+) with Material fallback
-- Pip sprout companion (static expressions)
-- Duration presets, settings sheet, continuous-cycle preference
-- Touch Bar visual polish (custom progress, phase colours, skip)
-- Expanded session tests (8) including preference persistence helper
-
-### Changed
-
-- Version bump to 0.2.0 to mark the visual milestone
-- Menu bar titles are phase-aware; native menu retained for lifecycle safety
-
-### Notes
-
-- P02 Touch Bar private integration left intact after hardware acceptance
-- Screenshots: `docs/screenshots/`
+Premium glass UI, Pip, settings.
 
 ## 0.1.0 (build 2) — 2026-11-30
 
-Functional focus companion and background Touch Bar persistence fixes.
+Functional focus companion and Touch Bar persistence fixes.
 
 ## 0.1.0 (build 1) — 2026-11-30
 

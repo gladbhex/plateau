@@ -11,6 +11,7 @@ struct ContentView: View {
     @ObservedObject private var backgroundTouchBar = BackgroundTouchBarController.shared
 
     @State private var showSettings = false
+    @State private var showAbout = false
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
@@ -34,8 +35,14 @@ struct ContentView: View {
         .sheet(isPresented: $showSettings) {
             SettingsView()
         }
+        .sheet(isPresented: $showAbout) {
+            AboutView()
+        }
         .onReceive(NotificationCenter.default.publisher(for: .plateauOpenSettings)) { _ in
             showSettings = true
+        }
+        .onReceive(NotificationCenter.default.publisher(for: .plateauOpenAbout)) { _ in
+            showAbout = true
         }
         .onChange(of: preferences.focusMinutes) { _ in
             session.syncDurationsFromPreferencesIfIdle()
@@ -97,7 +104,11 @@ struct ContentView: View {
                         .frame(width: 210, height: 210)
 
                     VStack(spacing: 6) {
-                        PipView(mood: pipMood, size: 64)
+                        PipView(
+                            mood: pipMood,
+                            size: 64,
+                            animationsEnabled: preferences.pipAnimationEnabled
+                        )
 
                         Text(session.phase == .idle ? session.configuredFocusCountdown : session.countdownText)
                             .font(.system(size: 42, weight: .ultraLight, design: .rounded))

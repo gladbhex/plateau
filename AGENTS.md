@@ -28,10 +28,12 @@ Defining feature: persistent interactive Touch Bar while the user works in other
 ## Coding principles
 
 - `FocusSessionController` is the single session source of truth.
-- Deployment target: macOS 12.0 with availability checks for newer APIs (including Liquid Glass on macOS 26+).
+- Deployment target: macOS 12.0 with availability checks for newer APIs (including Liquid Glass on macOS 26+ and SMAppService on 13+).
 - Bundle ID: `dev.arkmedes.plateau`.
 - Document meaningful behaviour in `CHANGELOG.md` and `docs/PROGRESS.md`.
+- Debug automation (`dev.arkmedes.plateau.command`) must stay behind `#if DEBUG`.
+- Release packaging: `scripts/build.sh` / `scripts/package.sh`. Keep `dist/` and `build/` out of Git.
 
 ## Current phase
 
-Stop after the active phase. P04 is brand asset refinement and Touch Bar identity (v0.3.0). Do not start packaging/DMG/publication unless asked.
+Stop after the active phase. P05 is the first **local release candidate** (v0.4.0). Do not create a GitHub remote, CI, Developer ID notarisation flow, or public release unless explicitly asked.

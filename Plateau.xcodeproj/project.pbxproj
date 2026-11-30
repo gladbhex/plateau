@@ -32,6 +32,10 @@
 		A10000000000000000000025 /* SettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000025 /* SettingsView.swift */; };
 		A10000000000000000000026 /* TouchBarProgressView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000026 /* TouchBarProgressView.swift */; };
 		A10000000000000000000027 /* BrandMark.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000027 /* BrandMark.swift */; };
+		A10000000000000000000028 /* AboutView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000028 /* AboutView.swift */; };
+		A10000000000000000000029 /* SessionCompletion.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000029 /* SessionCompletion.swift */; };
+		A1000000000000000000002A /* CompletionFeedback.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2000000000000000000002A /* CompletionFeedback.swift */; };
+		A1000000000000000000002B /* LaunchAtLoginController.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2000000000000000000002B /* LaunchAtLoginController.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -65,6 +69,10 @@
 		A20000000000000000000025 /* SettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsView.swift; sourceTree = "<group>"; };
 		A20000000000000000000026 /* TouchBarProgressView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TouchBarProgressView.swift; sourceTree = "<group>"; };
 		A20000000000000000000027 /* BrandMark.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BrandMark.swift; sourceTree = "<group>"; };
+		A20000000000000000000028 /* AboutView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AboutView.swift; sourceTree = "<group>"; };
+		A20000000000000000000029 /* SessionCompletion.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SessionCompletion.swift; sourceTree = "<group>"; };
+		A2000000000000000000002A /* CompletionFeedback.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CompletionFeedback.swift; sourceTree = "<group>"; };
+		A2000000000000000000002B /* LaunchAtLoginController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LaunchAtLoginController.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -103,6 +111,7 @@
 				A20000000000000000000002 /* AppDelegate.swift */,
 				A20000000000000000000003 /* ContentView.swift */,
 				A20000000000000000000025 /* SettingsView.swift */,
+				A20000000000000000000028 /* AboutView.swift */,
 				A50000000000000000000007 /* Design */,
 				A50000000000000000000005 /* Session */,
 				A50000000000000000000004 /* TouchBar */,
@@ -132,6 +141,9 @@
 				A2000000000000000000000E /* SessionEngine.swift */,
 				A2000000000000000000000F /* FocusSessionController.swift */,
 				A20000000000000000000010 /* PlateauPreferences.swift */,
+				A20000000000000000000029 /* SessionCompletion.swift */,
+				A2000000000000000000002A /* CompletionFeedback.swift */,
+				A2000000000000000000002B /* LaunchAtLoginController.swift */,
 			);
 			path = Session;
 			sourceTree = "<group>";
@@ -308,6 +320,10 @@
 				A10000000000000000000025 /* SettingsView.swift in Sources */,
 				A10000000000000000000026 /* TouchBarProgressView.swift in Sources */,
 				A10000000000000000000027 /* BrandMark.swift in Sources */,
+				A10000000000000000000028 /* AboutView.swift in Sources */,
+				A10000000000000000000029 /* SessionCompletion.swift in Sources */,
+				A1000000000000000000002A /* CompletionFeedback.swift in Sources */,
+				A1000000000000000000002B /* LaunchAtLoginController.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -445,7 +461,7 @@
 				CODE_SIGN_IDENTITY = "-";
 				CODE_SIGN_STYLE = Manual;
 				COMBINE_HIDPI_IMAGES = YES;
-				CURRENT_PROJECT_VERSION = 4;
+				CURRENT_PROJECT_VERSION = 5;
 				DEVELOPMENT_TEAM = "";
 				ENABLE_HARDENED_RUNTIME = YES;
 				GENERATE_INFOPLIST_FILE = NO;
@@ -455,7 +471,7 @@
 					"@executable_path/../Frameworks",
 				);
 				MACOSX_DEPLOYMENT_TARGET = 12.0;
-				MARKETING_VERSION = 0.3.0;
+				MARKETING_VERSION = 0.4.0;
 				PRODUCT_BUNDLE_IDENTIFIER = dev.arkmedes.plateau;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SDKROOT = macosx;
@@ -474,7 +490,7 @@
 				CODE_SIGN_IDENTITY = "-";
 				CODE_SIGN_STYLE = Manual;
 				COMBINE_HIDPI_IMAGES = YES;
-				CURRENT_PROJECT_VERSION = 4;
+				CURRENT_PROJECT_VERSION = 5;
 				DEVELOPMENT_TEAM = "";
 				ENABLE_HARDENED_RUNTIME = YES;
 				GENERATE_INFOPLIST_FILE = NO;
@@ -484,7 +500,7 @@
 					"@executable_path/../Frameworks",
 				);
 				MACOSX_DEPLOYMENT_TARGET = 12.0;
-				MARKETING_VERSION = 0.3.0;
+				MARKETING_VERSION = 0.4.0;
 				PRODUCT_BUNDLE_IDENTIFIER = dev.arkmedes.plateau;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SDKROOT = macosx;
@@ -501,11 +517,11 @@
 				BUNDLE_LOADER = "$(TEST_HOST)";
 				CODE_SIGN_IDENTITY = "-";
 				CODE_SIGN_STYLE = Manual;
-				CURRENT_PROJECT_VERSION = 4;
+				CURRENT_PROJECT_VERSION = 5;
 				DEVELOPMENT_TEAM = "";
 				GENERATE_INFOPLIST_FILE = YES;
 				MACOSX_DEPLOYMENT_TARGET = 12.0;
-				MARKETING_VERSION = 0.3.0;
+				MARKETING_VERSION = 0.4.0;
 				PRODUCT_BUNDLE_IDENTIFIER = dev.arkmedes.plateau.tests;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SWIFT_VERSION = 5.0;
@@ -519,11 +535,11 @@
 				BUNDLE_LOADER = "$(TEST_HOST)";
 				CODE_SIGN_IDENTITY = "-";
 				CODE_SIGN_STYLE = Manual;
-				CURRENT_PROJECT_VERSION = 4;
+				CURRENT_PROJECT_VERSION = 5;
 				DEVELOPMENT_TEAM = "";
 				GENERATE_INFOPLIST_FILE = YES;
 				MACOSX_DEPLOYMENT_TARGET = 12.0;
-				MARKETING_VERSION = 0.3.0;
+				MARKETING_VERSION = 0.4.0;
 				PRODUCT_BUNDLE_IDENTIFIER = dev.arkmedes.plateau.tests;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SWIFT_VERSION = 5.0;

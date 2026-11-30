@@ -8,6 +8,7 @@ import SwiftUI
 struct SettingsView: View {
     @ObservedObject private var preferences = PlateauPreferences.shared
     @ObservedObject private var session = FocusSessionController.shared
+    @ObservedObject private var launchAtLogin = LaunchAtLoginController.shared
     @Environment(\.dismiss) private var dismiss
 
     var body: some View {
@@ -64,26 +65,59 @@ struct SettingsView: View {
                     sectionLabel("Companion")
 
                     Toggle(isOn: $preferences.showMenuBarCountdown) {
-                        VStack(alignment: .leading, spacing: 2) {
-                            Text("Menu bar countdown")
-                            Text("Show remaining time beside the Plateau mark.")
-                                .font(.system(size: 11))
-                                .foregroundStyle(.secondary)
-                        }
+                        labeled("Menu bar countdown", "Show remaining time beside the Plateau mark.")
                     }
                     .toggleStyle(.switch)
 
                     Divider().opacity(0.35)
 
                     Toggle(isOn: $preferences.autoEnableTouchBar) {
+                        labeled("Touch Bar on launch", "Present Plateau on the Control Strip automatically.")
+                    }
+                    .toggleStyle(.switch)
+
+                    Divider().opacity(0.35)
+
+                    Toggle(isOn: $preferences.pipAnimationEnabled) {
+                        labeled("Pip animation", "Gentle motion when Reduce Motion is off.")
+                    }
+                    .toggleStyle(.switch)
+
+                    Divider().opacity(0.35)
+
+                    Toggle(isOn: $preferences.soundEnabled) {
+                        labeled("Completion sounds", "Quiet system sounds when a phase ends naturally.")
+                    }
+                    .toggleStyle(.switch)
+
+                    Divider().opacity(0.35)
+
+                    Toggle(isOn: $preferences.notificationsEnabled) {
+                        labeled("Completion notifications", "Local alerts only — never remote or networked.")
+                    }
+                    .toggleStyle(.switch)
+                    .onChange(of: preferences.notificationsEnabled) { enabled in
+                        if enabled {
+                            CompletionFeedback.requestNotificationAuthorizationIfNeeded()
+                        }
+                    }
+
+                    Divider().opacity(0.35)
+                    Toggle(isOn: Binding(
+                        get: { launchAtLogin.isEnabled },
+                        set: { launchAtLogin.setEnabled($0) }
+                    )) {
                         VStack(alignment: .leading, spacing: 2) {
-                            Text("Touch Bar on launch")
-                            Text("Present Plateau on the Control Strip automatically.")
+                            Text("Open at login")
+                            Text(launchAtLogin.statusMessage)
                                 .font(.system(size: 11))
                                 .foregroundStyle(.secondary)
+                                .fixedSize(horizontal: false, vertical: true)
                         }
                     }
                     .toggleStyle(.switch)
+                    .disabled(!launchAtLogin.isAvailable)
+                    .onAppear { launchAtLogin.refresh() }
                 }
             }
         }
@@ -100,6 +134,15 @@ struct SettingsView: View {
             .font(.system(size: 11, weight: .semibold, design: .rounded))
             .tracking(0.8)
             .foregroundStyle(.secondary)
+    }
+
+    private func labeled(_ title: String, _ subtitle: String) -> some View {
+        VStack(alignment: .leading, spacing: 2) {
+            Text(title)
+            Text(subtitle)
+                .font(.system(size: 11))
+                .foregroundStyle(.secondary)
+        }
     }
 
     private func durationControl(

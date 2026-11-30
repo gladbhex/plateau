@@ -47,6 +47,10 @@ Package.resolved
 *.xcarchive
 export/
 
+# Local release artifacts (scripts write here)
+dist/
+build/
+
 # IDEs / agents
 .idea/
 .vscode/

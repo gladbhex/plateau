@@ -21,6 +21,10 @@ final class FocusSessionController: ObservableObject {
 
     private var engine: SessionEngine
     private var timer: Timer?
+    private var sleepObserver: NSObjectProtocol?
+    private var wakeObserver: NSObjectProtocol?
+    /// Prevents duplicate completion feedback for the same transition.
+    private var lastCompletionToken: String?
 
     private init() {
         let prefs = PlateauPreferences.shared
@@ -28,6 +32,7 @@ final class FocusSessionController: ObservableObject {
             focusDuration: TimeInterval(prefs.focusMinutes * 60),
             breakDuration: TimeInterval(prefs.breakMinutes * 60)
         )
+        observeSleepWake()
     }
 
     var countdownText: String {
@@ -67,7 +72,6 @@ final class FocusSessionController: ObservableObject {
 
     var menuBarTitle: String {
         let prefs = PlateauPreferences.shared
-        // Icon comes from BrandIconRenderer; title is countdown only when enabled.
         if phase == .idle || !prefs.showMenuBarCountdown {
             return ""
         }
@@ -79,12 +83,12 @@ final class FocusSessionController: ObservableObject {
         let prefs = PlateauPreferences.shared
         engine.focusDuration = TimeInterval(prefs.focusMinutes * 60)
         engine.breakDuration = TimeInterval(prefs.breakMinutes * 60)
-        // Refresh idle display countdown if needed.
         publish()
     }
 
     func startFocus() {
         justCompletedCycle = false
+        lastCompletionToken = nil
         syncDurationsFromPreferencesIfIdle()
         let prefs = PlateauPreferences.shared
         engine = SessionEngine(
@@ -101,6 +105,7 @@ final class FocusSessionController: ObservableObject {
         stopTimer()
         engine.stop()
         justCompletedCycle = false
+        lastCompletionToken = nil
         publish()
         notifyTouchBar()
     }
@@ -131,7 +136,9 @@ final class FocusSessionController: ObservableObject {
     }
 
     func skip() {
+        // Manual skip must not trigger completion sounds/notifications.
         justCompletedCycle = false
+        lastCompletionToken = "skip-\(UUID().uuidString)"
         engine.skip()
         if engine.phase == .idle {
             stopTimer()
@@ -142,15 +149,52 @@ final class FocusSessionController: ObservableObject {
         notifyTouchBar()
     }
 
+    private func observeSleepWake() {
+        let center = NSWorkspace.shared.notificationCenter
+        sleepObserver = center.addObserver(
+            forName: NSWorkspace.willSleepNotification,
+            object: nil,
+            queue: .main
+        ) { [weak self] _ in
+            Task { @MainActor in
+                self?.handleWillSleep()
+            }
+        }
+        wakeObserver = center.addObserver(
+            forName: NSWorkspace.didWakeNotification,
+            object: nil,
+            queue: .main
+        ) { [weak self] _ in
+            Task { @MainActor in
+                self?.handleDidWake()
+            }
+        }
+    }
+
+    /// Sleep pauses active focus/break so sleep time is not counted as work.
+    private func handleWillSleep() {
+        guard phase == .focus || phase == .breakTime else { return }
+        pause()
+    }
+
+    private func handleDidWake() {
+        // Remain paused after wake; user resumes deliberately.
+        publish()
+        notifyTouchBar()
+    }
+
     private func startTimer() {
         stopTimer()
-        let timer = Timer(timeInterval: 1.0 / 20.0, repeats: true) { [weak self] _ in
+        // Deadline-based engine — 1 Hz is enough for countdown/progress sync.
+        let timer = Timer(timeInterval: 1.0, repeats: true) { [weak self] _ in
             Task { @MainActor in
                 self?.tick()
             }
         }
         RunLoop.main.add(timer, forMode: .common)
         self.timer = timer
+        // Immediate tick so UI is not a second behind after start/resume.
+        tick()
     }
 
     private func stopTimer() {
@@ -161,8 +205,13 @@ final class FocusSessionController: ObservableObject {
     private func tick() {
         let before = engine.phase
         engine = engine.advanced(to: Date())
+        let after = engine.phase
 
-        if before == .breakTime && engine.phase == .idle {
+        if let kind = SessionCompletion.kind(from: before, to: after) {
+            handleGenuineCompletion(kind)
+        }
+
+        if before == .breakTime && after == .idle {
             if PlateauPreferences.shared.continuousCycles {
                 engine.startFocus()
                 publish()
@@ -176,28 +225,34 @@ final class FocusSessionController: ObservableObject {
             return
         }
 
-        if before == .focus && engine.phase == .breakTime {
-            // Automatic focus → break transition.
+        if before == .focus && after == .breakTime {
             publish()
             notifyTouchBar()
             return
         }
 
         publish()
-        if engine.phase != before || engine.phase != .idle {
+        if after != before || after != .idle {
             notifyTouchBar()
         }
-        if engine.phase == .idle {
+        if after == .idle {
             stopTimer()
             notifyTouchBar()
         }
+    }
+
+    private func handleGenuineCompletion(_ kind: SessionCompletionKind) {
+        let token = "\(kind)-\(Date().timeIntervalSince1970.rounded())"
+        if lastCompletionToken == token { return }
+        lastCompletionToken = token
+        CompletionFeedback.deliver(kind)
     }
 
     private func publish() {
         let snap = engine.snapshot()
         phase = snap.phase
         progress = snap.progress
-        remainingSeconds = snap.remainingSeconds
+        remainingSeconds = max(snap.remainingSeconds, 0)
         isRunning = snap.isRunning
         pausedFrom = snap.pausedFrom
         NotificationCenter.default.post(name: .plateauSessionDidChange, object: nil)

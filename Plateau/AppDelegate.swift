@@ -4,6 +4,7 @@
 //
 
 import AppKit
+import Carbon
 import SwiftUI
 
 @MainActor
@@ -14,7 +15,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     /// When true, Plateau may become active (user opened the window from the menu bar).
     private var allowActivation = false
 
+    #if DEBUG
     private var debugCommandObserver: NSObjectProtocol?
+    #endif
 
     func applicationDidFinishLaunching(_ notification: Notification) {
         // Menu-bar companion by default — reduces Touch Bar–driven activation.
@@ -22,17 +25,25 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         configureStatusItem()
         attachStandardTouchBarToApplication()
         observeSessionChanges()
+        #if DEBUG
         observeDebugCommands()
+        #endif
+
+        LaunchAtLoginController.shared.refresh()
 
         if PlateauPreferences.shared.autoEnableTouchBar,
            BackgroundTouchBarController.shared.isAPIAvailable {
             BackgroundTouchBarController.shared.enable(presentModal: true)
         }
 
-        showWelcomeWindow()
+        // Login-item launches stay in the menu bar; no forced main window.
+        if !Self.launchedAsLoginItem {
+            showWelcomeWindow()
+        }
     }
 
-    /// Lightweight automation hook for local screenshots / validation (no network).
+    #if DEBUG
+    /// Debug-only automation hook for local screenshots / validation (no network).
     private func observeDebugCommands() {
         debugCommandObserver = DistributedNotificationCenter.default().addObserver(
             forName: Notification.Name("dev.arkmedes.plateau.command"),
@@ -59,15 +70,28 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
                 case "settings":
                     AppDelegate.sharedShowWindow()
                     NotificationCenter.default.post(name: .plateauOpenSettings, object: nil)
+                case "about":
+                    AppDelegate.sharedShowWindow()
+                    NotificationCenter.default.post(name: .plateauOpenAbout, object: nil)
                 default:
                     break
                 }
             }
         }
     }
+    #endif
+
+    /// True when macOS opened the app as a login item.
+    private static var launchedAsLoginItem: Bool {
+        guard let event = NSAppleEventManager.shared().currentAppleEvent,
+              event.eventID == AEEventID(kAEOpenApplication),
+              let prop = event.paramDescriptor(forKeyword: AEKeyword(keyAEPropData)) else {
+            return false
+        }
+        return prop.enumCodeValue == AEKeyword(keyAELaunchedAsLogInItem)
+    }
 
     static func sharedShowWindow() {
-        // Best-effort recovery path used by local automation.
         if let delegate = NSApp.delegate as? AppDelegate {
             delegate.showWelcomeWindow()
         }
@@ -157,6 +181,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         menu.addItem(NSMenuItem(title: "Dismiss Touch Bar", action: #selector(dismissTouchBarMenu(_:)), keyEquivalent: "d"))
         menu.addItem(NSMenuItem.separator())
         menu.addItem(NSMenuItem(title: "Settings…", action: #selector(openSettingsMenu(_:)), keyEquivalent: ","))
+        menu.addItem(NSMenuItem(title: "About Plateau", action: #selector(openAboutMenu(_:)), keyEquivalent: ""))
         menu.addItem(NSMenuItem(title: "Quit Plateau", action: #selector(quitMenu(_:)), keyEquivalent: "q"))
         statusItem.menu = menu
     }
@@ -183,6 +208,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     @objc private func openSettingsMenu(_ sender: Any?) {
         showWelcomeWindow()
         NotificationCenter.default.post(name: .plateauOpenSettings, object: nil)
+    }
+
+    @objc private func openAboutMenu(_ sender: Any?) {
+        showWelcomeWindow()
+        NotificationCenter.default.post(name: .plateauOpenAbout, object: nil)
     }
 
     @objc private func startFocusMenu(_ sender: Any?) {
@@ -226,7 +256,6 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             return
         }
 
-        // Recreate content if window exists but was closed.
         if let welcomeWindow {
             welcomeWindow.contentViewController = NSHostingController(rootView: ContentView())
             welcomeWindow.setContentSize(NSSize(width: PlateauTheme.windowWidth, height: 560))
@@ -277,4 +306,5 @@ extension AppDelegate: NSWindowDelegate {
 
 extension Notification.Name {
     static let plateauOpenSettings = Notification.Name("dev.arkmedes.plateau.openSettings")
+    static let plateauOpenAbout = Notification.Name("dev.arkmedes.plateau.openAbout")
 }

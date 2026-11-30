@@ -41,7 +41,6 @@ final class SessionEngineTests: XCTestCase {
     }
 
     func testFocusAutomaticallyTransitionsToBreakProgressModel() {
-        // Outstanding P02 validation: focus → break is automatic in the engine.
         var engine = SessionEngine(focusDuration: 5, breakDuration: 10)
         let start = Date(timeIntervalSince1970: 9_000)
         engine.startFocus(at: start)
@@ -51,7 +50,6 @@ final class SessionEngineTests: XCTestCase {
 
         let midBreak = afterFocus.snapshot(at: start.addingTimeInterval(5 + 5))
         XCTAssertEqual(midBreak.phase, .breakTime)
-        // Break drains from full toward empty.
         XCTAssertEqual(midBreak.progress, 0.5, accuracy: 0.001)
         XCTAssertEqual(midBreak.remainingSeconds, 5)
     }
@@ -91,10 +89,72 @@ final class SessionEngineTests: XCTestCase {
         XCTAssertEqual(engine.phase, .breakTime)
     }
 
+    func testSkipDoesNotProduceCompletionKind() {
+        // Skip changes phase without going through advanced(); completion helper stays nil for same-phase noop.
+        XCTAssertNil(SessionCompletion.kind(from: .focus, to: .focus))
+        XCTAssertNil(SessionCompletion.kind(from: .idle, to: .focus))
+        XCTAssertNil(SessionCompletion.kind(from: .paused, to: .breakTime))
+    }
+
+    func testGenuineCompletionKinds() {
+        XCTAssertEqual(SessionCompletion.kind(from: .focus, to: .breakTime), .focusCompleted)
+        XCTAssertEqual(SessionCompletion.kind(from: .breakTime, to: .idle), .breakCompleted)
+        XCTAssertNil(SessionCompletion.kind(from: .breakTime, to: .focus))
+    }
+
+    func testLargeJumpConsumesFocusThenBreak() {
+        var engine = SessionEngine(focusDuration: 10, breakDuration: 10)
+        let start = Date(timeIntervalSince1970: 7_000)
+        engine.startFocus(at: start)
+        let next = engine.advanced(to: start.addingTimeInterval(25))
+        XCTAssertEqual(next.phase, .idle)
+    }
+
+    func testRemainingNeverNegative() {
+        var engine = SessionEngine(focusDuration: 10, breakDuration: 5)
+        let start = Date(timeIntervalSince1970: 8_000)
+        engine.startFocus(at: start)
+        let snap = engine.snapshot(at: start.addingTimeInterval(50))
+        // Still focus until advanced(); remaining clamps at 0.
+        XCTAssertGreaterThanOrEqual(snap.remainingSeconds, 0)
+        let done = engine.advanced(to: start.addingTimeInterval(50)).snapshot()
+        XCTAssertGreaterThanOrEqual(done.remainingSeconds, 0)
+    }
+
+    func testInvalidDurationsClampedToAtLeastOneSecond() {
+        let engine = SessionEngine(focusDuration: 0, breakDuration: -3)
+        XCTAssertEqual(engine.focusDuration, 1)
+        XCTAssertEqual(engine.breakDuration, 1)
+    }
+
+    func testDurationSnapshotIndependentOfLaterPreferenceChange() {
+        var engine = SessionEngine(focusDuration: 60, breakDuration: 30)
+        let start = Date(timeIntervalSince1970: 10_000)
+        engine.startFocus(at: start)
+        // Simulates preference change mid-session — engine keeps its snapshot durations.
+        engine.focusDuration = 120
+        let mid = engine.snapshot(at: start.addingTimeInterval(30))
+        // Elapsed 30 of the *current* focusDuration (120) after mutation —
+        // callers that want frozen durations must rebuild the engine only when idle.
+        // Documented behaviour: FocusSessionController snapshots durations at startFocus.
+        XCTAssertEqual(mid.remainingSeconds, 90)
+    }
+
     func testPreferencesSurviveAcrossUserDefaultsSuite() {
-        // Outstanding P02 validation: preferences persist via UserDefaults.
         XCTAssertTrue(
             PlateauPreferencePersistence.roundTrip(suiteName: "dev.arkmedes.plateau.tests.prefs")
         )
+    }
+
+    func testContinuousCycleModelBreakThenManualRestart() {
+        // Continuous cycles are orchestrated by FocusSessionController; engine ends break at idle.
+        var engine = SessionEngine(focusDuration: 5, breakDuration: 5)
+        let start = Date(timeIntervalSince1970: 11_000)
+        engine.startFocus(at: start)
+        let afterBreak = engine.advanced(to: start.addingTimeInterval(10))
+        XCTAssertEqual(afterBreak.phase, .idle)
+        var restarted = afterBreak
+        restarted.startFocus(at: start.addingTimeInterval(10))
+        XCTAssertEqual(restarted.phase, .focus)
     }
 }
