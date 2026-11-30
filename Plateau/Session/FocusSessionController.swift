@@ -67,21 +67,11 @@ final class FocusSessionController: ObservableObject {
 
     var menuBarTitle: String {
         let prefs = PlateauPreferences.shared
+        // Icon comes from BrandIconRenderer; title is countdown only when enabled.
         if phase == .idle || !prefs.showMenuBarCountdown {
-            return "⛰"
+            return ""
         }
-        let prefix: String
-        switch phase {
-        case .focus:
-            prefix = "●"
-        case .breakTime:
-            prefix = "○"
-        case .paused:
-            prefix = "⏸"
-        case .idle:
-            prefix = "⛰"
-        }
-        return "\(prefix)\(countdownText)"
+        return countdownText
     }
 
     func syncDurationsFromPreferencesIfIdle() {

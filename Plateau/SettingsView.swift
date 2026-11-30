@@ -11,67 +11,115 @@ struct SettingsView: View {
     @Environment(\.dismiss) private var dismiss
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 18) {
-            HStack {
+        VStack(alignment: .leading, spacing: 14) {
+            HStack(spacing: 10) {
+                BrandMarkView(size: 28, accent: PlateauTheme.focus, style: .tile)
                 Text("Settings")
-                    .font(.system(size: 20, weight: .semibold, design: .rounded))
+                    .font(.system(size: 18, weight: .semibold, design: .rounded))
                 Spacer()
                 Button("Done") { dismiss() }
                     .keyboardShortcut(.defaultAction)
             }
 
-            GlassSurface {
-                VStack(alignment: .leading, spacing: 14) {
-                    Text("Session")
-                        .font(.system(size: 13, weight: .semibold))
-                        .foregroundStyle(.secondary)
+            GlassSurface(padding: 14) {
+                VStack(alignment: .leading, spacing: 12) {
+                    sectionLabel("Session")
 
-                    durationRow(title: "Focus", value: $preferences.focusMinutes, range: 1...180)
-                    durationRow(title: "Break", value: $preferences.breakMinutes, range: 1...60)
+                    durationControl(
+                        title: "Focus length",
+                        subtitle: "Minutes of deep work",
+                        value: $preferences.focusMinutes,
+                        range: 1...180
+                    )
+                    Divider().opacity(0.35)
+                    durationControl(
+                        title: "Break length",
+                        subtitle: "Minutes to recharge",
+                        value: $preferences.breakMinutes,
+                        range: 1...60
+                    )
 
                     if session.isRunning {
-                        Text("Duration changes apply to the next session.")
+                        Text("Changes apply to the next session.")
                             .font(.system(size: 11))
                             .foregroundStyle(.secondary)
                     }
 
-                    Toggle("Continuous focus cycles", isOn: $preferences.continuousCycles)
-                        .help("After a break ends, start the next focus automatically.")
+                    Divider().opacity(0.35)
+
+                    Toggle(isOn: $preferences.continuousCycles) {
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text("Continuous cycles")
+                            Text("Start the next focus when a break ends.")
+                                .font(.system(size: 11))
+                                .foregroundStyle(.secondary)
+                        }
+                    }
+                    .toggleStyle(.switch)
                 }
             }
 
-            GlassSurface {
-                VStack(alignment: .leading, spacing: 14) {
-                    Text("Companion")
-                        .font(.system(size: 13, weight: .semibold))
-                        .foregroundStyle(.secondary)
+            GlassSurface(padding: 14) {
+                VStack(alignment: .leading, spacing: 12) {
+                    sectionLabel("Companion")
 
-                    Toggle("Show countdown in menu bar", isOn: $preferences.showMenuBarCountdown)
-                        .help("When off, the menu bar shows only the Plateau mark during a session.")
+                    Toggle(isOn: $preferences.showMenuBarCountdown) {
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text("Menu bar countdown")
+                            Text("Show remaining time beside the Plateau mark.")
+                                .font(.system(size: 11))
+                                .foregroundStyle(.secondary)
+                        }
+                    }
+                    .toggleStyle(.switch)
 
-                    Toggle("Show Touch Bar automatically", isOn: $preferences.autoEnableTouchBar)
-                        .help("Install the Control Strip item and present Plateau’s Touch Bar at launch.")
+                    Divider().opacity(0.35)
+
+                    Toggle(isOn: $preferences.autoEnableTouchBar) {
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text("Touch Bar on launch")
+                            Text("Present Plateau on the Control Strip automatically.")
+                                .font(.system(size: 11))
+                                .foregroundStyle(.secondary)
+                        }
+                    }
+                    .toggleStyle(.switch)
                 }
             }
-
-            Spacer(minLength: 0)
         }
-        .padding(22)
-        .frame(width: 360, height: 420)
+        .padding(18)
+        .frame(width: 340)
+        .fixedSize(horizontal: false, vertical: true)
         .background {
             PlateauBackground(phase: .idle, pausedFrom: nil)
         }
     }
 
-    private func durationRow(title: String, value: Binding<Int>, range: ClosedRange<Int>) -> some View {
-        HStack {
-            Text(title)
+    private func sectionLabel(_ title: String) -> some View {
+        Text(title.uppercased())
+            .font(.system(size: 11, weight: .semibold, design: .rounded))
+            .tracking(0.8)
+            .foregroundStyle(.secondary)
+    }
+
+    private func durationControl(
+        title: String,
+        subtitle: String,
+        value: Binding<Int>,
+        range: ClosedRange<Int>
+    ) -> some View {
+        HStack(alignment: .center) {
+            VStack(alignment: .leading, spacing: 2) {
+                Text(title)
+                Text(subtitle)
+                    .font(.system(size: 11))
+                    .foregroundStyle(.secondary)
+            }
             Spacer()
             Stepper(value: value, in: range) {
-                Text("\(value.wrappedValue) min")
+                Text("\(value.wrappedValue)m")
                     .font(.system(.body, design: .monospaced))
-                    .foregroundStyle(.secondary)
-                    .frame(minWidth: 64, alignment: .trailing)
+                    .frame(minWidth: 40, alignment: .trailing)
             }
             .disabled(session.isRunning)
         }

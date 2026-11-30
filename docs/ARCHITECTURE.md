@@ -1,17 +1,20 @@
-# Architecture — Plateau (P03)
+# Architecture — Plateau (P04)
 
 ## Overview
 
 ```text
 Plateau.app
 ├── SwiftUI companion window (ContentView + SettingsView)
-├── Design/ (theme, glass surfaces, Pip, circular progress, motif)
-├── AppKit AppDelegate (menu bar, activation policy, window lifecycle)
+├── Design/
+│   ├── BrandMark (mesa paths, tile, landscape, BrandIconRenderer)
+│   ├── theme, glass surfaces, Pip, circular progress
+│   └── MountainMotif (compat wrappers)
+├── AppKit AppDelegate (menu bar template icon, activation policy)
 ├── Session/ (SessionEngine, FocusSessionController, PlateauPreferences)
 └── TouchBar/
     ├── TouchBarPrivateBridge     ← hardware-accepted; do not rewrite lightly
     ├── BackgroundTouchBarController
-    ├── TouchBarItemFactory + TouchBarProgressView (visual polish)
+    ├── TouchBarItemFactory + TouchBarProgressView (Plateau Track)
     └── StandardTouchBarController
 ```
 
@@ -24,11 +27,13 @@ Plateau.app
 
 Accent colours follow phase: sage (focus), sky (break), amber (paused).
 
+Brand mark is a layered flat-topped plateau silhouette shared by AppIcon, header tile, menu bar, Control Strip, and landscape footer.
+
 ## Session truth
 
 `FocusSessionController` remains the single source of truth for window, menu bar, and Touch Bar.
 
 ## Version
 
-- Marketing: `0.2.0`
-- Build: `3`
+- Marketing: `0.3.0`
+- Build: `4`

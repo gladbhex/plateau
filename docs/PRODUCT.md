@@ -10,7 +10,7 @@ The user configures focus and break durations in a beautiful native glass-like m
 
 During focus, a progress bar gradually fills. During breaks, it gradually drains. Users can control sessions from the Touch Bar.
 
-A small animated sprout character named **Pip** is planned for later versions.
+A small sprout companion named **Pip** sits inside the timer with phase-aware expressions.
 
 ## Version one / P02 (functional focus companion)
 
@@ -20,7 +20,7 @@ A small animated sprout character named **Pip** is planned for later versions.
 - Native macOS visual design (glass-like materials)
 - Local-only preferences (no accounts)
 - Graceful behaviour without Touch Bar hardware
-- Pip character deferred to a later phase
+- Pip companion with phase expressions (refined in P04)
 
 ## Explicit exclusions (for now)
 
@@ -36,6 +36,7 @@ A small animated sprout character named **Pip** is planned for later versions.
 - **P01:** Foundation + Touch Bar feasibility
 - **P02:** Functional focus companion — **accepted** (16 PASS hardware UAT)
 - **P03:** Premium native glass UI / Pip / settings — visual milestone `0.2.0`
+- **P04:** Brand asset system, Plateau Track, Pip/settings polish — `0.3.0`
 
 ## Open-source model
 

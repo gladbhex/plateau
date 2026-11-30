@@ -15,7 +15,7 @@ struct PlateauApp: App {
         // Window is created from AppDelegate so we also keep a menu-bar presence
         // after the welcome window closes.
         Settings {
-            EmptyView()
+            SettingsView()
         }
     }
 }

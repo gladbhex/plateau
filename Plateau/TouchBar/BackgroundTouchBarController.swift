@@ -212,8 +212,13 @@ final class BackgroundTouchBarController: NSObject, ObservableObject, NSTouchBar
     private func installControlStripItemIfNeeded() {
         if controlStripItem == nil {
             let item = NSCustomTouchBarItem(identifier: TouchBarIdentifiers.controlStripItem)
+            let glyph = BrandIconRenderer.image(
+                size: 18,
+                accent: NSColor(red: 0.42, green: 0.58, blue: 0.46, alpha: 1),
+                template: false
+            )
             let button = NSButton(
-                title: "⛰",
+                image: glyph,
                 target: self,
                 action: #selector(controlStripPressed(_:))
             )

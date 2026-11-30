@@ -43,8 +43,13 @@ final class TouchBarItemFactory: NSObject {
         progressView?.fillColor = phaseColor(for: session)
         countdownLabel?.stringValue = session.phase == .idle ? "--:--" : session.countdownText
         countdownLabel?.textColor = phaseColor(for: session)
-        brandButton?.title = brandTitle(for: session)
-        brandButton?.bezelColor = phaseColor(for: session).withAlphaComponent(0.35)
+        let color = phaseColor(for: session)
+        let glyph = BrandIconRenderer.image(size: 18, accent: color, template: false)
+        let title = brandTitle(for: session)
+        brandButton?.image = glyph
+        brandButton?.title = title
+        brandButton?.imagePosition = title.isEmpty ? .imageOnly : .imageLeading
+        brandButton?.bezelColor = color.withAlphaComponent(0.35)
 
         let symbolName: String
         switch session.phase {
@@ -76,26 +81,31 @@ final class TouchBarItemFactory: NSObject {
     private func brandTitle(for session: FocusSessionController) -> String {
         switch session.phase {
         case .idle:
-            return "⛰"
+            return ""
         case .focus:
-            return "⛰ Focus"
+            return "Focus"
         case .breakTime:
-            return "⛰ Break"
+            return "Break"
         case .paused:
-            return "⛰ Pause"
+            return "Pause"
         }
     }
 
     private func makeBrandItem() -> NSTouchBarItem {
         let item = NSCustomTouchBarItem(identifier: TouchBarIdentifiers.brand)
-        let button = NSButton(
-            title: brandTitle(for: FocusSessionController.shared),
-            target: nil,
-            action: nil
-        )
+        let color = phaseColor(for: FocusSessionController.shared)
+        let glyph = BrandIconRenderer.image(size: 18, accent: color, template: false)
+        let title = brandTitle(for: FocusSessionController.shared)
+        let button: NSButton
+        if title.isEmpty {
+            button = NSButton(image: glyph, target: nil, action: nil)
+        } else {
+            button = NSButton(title: title, image: glyph, target: nil, action: nil)
+            button.imagePosition = .imageLeading
+        }
         button.isEnabled = false
         button.refusesFirstResponder = true
-        button.bezelColor = phaseColor(for: FocusSessionController.shared).withAlphaComponent(0.35)
+        button.bezelColor = color.withAlphaComponent(0.35)
         brandButton = button
         item.view = button
         return item

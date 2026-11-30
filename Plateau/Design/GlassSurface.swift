@@ -55,9 +55,9 @@ struct PlateauBackground: View {
             } else if colorScheme == .dark {
                 LinearGradient(
                     colors: [
-                        Color(red: 0.10, green: 0.14, blue: 0.16),
-                        Color(red: 0.08, green: 0.16, blue: 0.18),
-                        accent.opacity(0.18)
+                        Color(red: 0.09, green: 0.12, blue: 0.14),
+                        Color(red: 0.07, green: 0.14, blue: 0.16),
+                        accent.opacity(0.22)
                     ],
                     startPoint: .topLeading,
                     endPoint: .bottomTrailing
@@ -65,9 +65,9 @@ struct PlateauBackground: View {
             } else {
                 LinearGradient(
                     colors: [
-                        Color(red: 0.96, green: 0.96, blue: 0.94),
+                        Color(red: 0.97, green: 0.97, blue: 0.95),
                         PlateauTheme.mist,
-                        accent.opacity(0.22)
+                        accent.opacity(0.26)
                     ],
                     startPoint: .topLeading,
                     endPoint: .bottomTrailing
@@ -76,10 +76,7 @@ struct PlateauBackground: View {
 
             VStack {
                 Spacer()
-                MountainMotif()
-                    .fill(accent.opacity(colorScheme == .dark ? 0.12 : 0.10))
-                    .frame(height: 90)
-                    .allowsHitTesting(false)
+                LandscapeFooter(accent: accent, height: 120)
             }
         }
         .ignoresSafeArea()

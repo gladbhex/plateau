@@ -17,19 +17,20 @@ struct ContentView: View {
         ZStack {
             PlateauBackground(phase: session.phase, pausedFrom: session.pausedFrom)
 
-            VStack(spacing: 18) {
+            VStack(spacing: 16) {
                 header
                 timerHero
                 phaseContent
                     .animation(reduceMotion ? nil : .easeInOut(duration: 0.28), value: session.phase)
-                Spacer(minLength: 0)
+                Spacer(minLength: 4)
             }
             .padding(.horizontal, PlateauTheme.contentPadding)
-            .padding(.top, 12)
-            .padding(.bottom, 20)
+            // fullSizeContentView draws under traffic lights — clear the titlebar.
+            .padding(.top, 36)
+            .padding(.bottom, 18)
         }
         .frame(width: PlateauTheme.windowWidth)
-        .frame(minHeight: 520)
+        .frame(minHeight: 540)
         .sheet(isPresented: $showSettings) {
             SettingsView()
         }
@@ -48,28 +49,33 @@ struct ContentView: View {
     }
 
     private var header: some View {
-        HStack(alignment: .center, spacing: 10) {
-            PlateauMark(size: 30, color: PlateauTheme.accent(for: session.phase, pausedFrom: session.pausedFrom))
+        HStack(alignment: .center, spacing: 12) {
+            BrandMarkView(
+                size: 34,
+                accent: PlateauTheme.accent(for: session.phase, pausedFrom: session.pausedFrom),
+                style: .tile
+            )
 
             VStack(alignment: .leading, spacing: 2) {
                 Text("Plateau")
-                    .font(.system(size: 22, weight: .semibold, design: .rounded))
+                    .font(.system(size: 20, weight: .semibold, design: .rounded))
                 Text("A little space to focus.")
-                    .font(.system(size: 12, weight: .regular, design: .rounded))
+                    .font(.system(size: 11, weight: .regular, design: .rounded))
                     .foregroundStyle(.secondary)
             }
 
-            Spacer()
+            Spacer(minLength: 8)
 
             Button {
                 showSettings = true
             } label: {
                 Image(systemName: "gearshape")
-                    .font(.system(size: 14, weight: .medium))
-                    .padding(8)
+                    .font(.system(size: 13, weight: .semibold))
+                    .foregroundStyle(.secondary)
+                    .frame(width: 30, height: 30)
             }
             .buttonStyle(.plain)
-            .modifier(GlassChipModifier())
+            .background(Circle().fill(Color.primary.opacity(0.06)))
             .help("Settings")
             .accessibilityLabel("Settings")
         }
@@ -78,30 +84,33 @@ struct ContentView: View {
     private var timerHero: some View {
         let accent = PlateauTheme.accent(for: session.phase, pausedFrom: session.pausedFrom)
         let progressValue = session.phase == .idle ? 0 : session.progress
+        let pipMood = PipMood(
+            phase: session.phase,
+            pausedFrom: session.pausedFrom,
+            completed: session.justCompletedCycle
+        )
 
-        return GlassSurface(padding: 20) {
-            VStack(spacing: 14) {
+        return GlassSurface(padding: 18) {
+            VStack(spacing: 12) {
                 ZStack {
-                    CircularProgressView(progress: progressValue, accent: accent, lineWidth: 9)
-                        .frame(width: 196, height: 196)
+                    CircularProgressView(progress: progressValue, accent: accent, lineWidth: 10)
+                        .frame(width: 210, height: 210)
 
-                    VStack(spacing: 8) {
-                        PipView(
-                            mood: PipMood(phase: session.phase, pausedFrom: session.pausedFrom),
-                            size: 48
-                        )
+                    VStack(spacing: 6) {
+                        PipView(mood: pipMood, size: 64)
 
                         Text(session.phase == .idle ? session.configuredFocusCountdown : session.countdownText)
-                            .font(.system(size: 44, weight: .ultraLight, design: .rounded))
+                            .font(.system(size: 42, weight: .ultraLight, design: .rounded))
                             .monospacedDigit()
                             .foregroundStyle(.primary)
-                            // Fixed-width digits prevent per-second layout jumps.
                             .frame(minWidth: 140)
-                            .accessibilityLabel("Countdown \(session.phase == .idle ? session.configuredFocusCountdown : session.countdownText)")
+                            .accessibilityLabel(
+                                "Countdown \(session.phase == .idle ? session.configuredFocusCountdown : session.countdownText)"
+                            )
 
                         Text(session.statusText.uppercased())
                             .font(.system(size: 11, weight: .semibold, design: .rounded))
-                            .tracking(1.2)
+                            .tracking(1.3)
                             .foregroundStyle(accent)
                     }
                 }
@@ -140,14 +149,14 @@ struct ContentView: View {
     }
 
     private var idleControls: some View {
-        VStack(spacing: 14) {
+        VStack(spacing: 12) {
             GlassSurface(padding: 14) {
                 VStack(alignment: .leading, spacing: 12) {
                     Text("Durations")
                         .font(.system(size: 12, weight: .semibold))
                         .foregroundStyle(.secondary)
 
-                    HStack(spacing: 8) {
+                    HStack(spacing: 7) {
                         ForEach(DurationPreset.allCases) { preset in
                             let selected = DurationPreset.matching(
                                 focus: preferences.focusMinutes,
@@ -169,7 +178,7 @@ struct ContentView: View {
                             )
                             .overlay(
                                 RoundedRectangle(cornerRadius: 10, style: .continuous)
-                                    .strokeBorder(selected ? PlateauTheme.focus.opacity(0.55) : Color.clear, lineWidth: 1)
+                                    .strokeBorder(selected ? PlateauTheme.focus.opacity(0.5) : Color.clear, lineWidth: 1)
                             )
                             .help("Focus \(preset.focusMinutes) min, break \(preset.breakMinutes) min")
                             .accessibilityLabel("Preset \(preset.label)")
@@ -177,7 +186,7 @@ struct ContentView: View {
                         }
                     }
 
-                    HStack {
+                    HStack(spacing: 12) {
                         compactStepper(title: "Focus", value: $preferences.focusMinutes, range: 1...180)
                         compactStepper(title: "Break", value: $preferences.breakMinutes, range: 1...60)
                     }
@@ -224,7 +233,7 @@ struct ContentView: View {
             .help(primaryTitle)
             .keyboardShortcut(.defaultAction)
 
-            HStack(spacing: 8) {
+            HStack(spacing: 10) {
                 secondaryButton(title: "Skip", systemImage: "forward.fill") {
                     session.skip()
                 }
@@ -238,12 +247,20 @@ struct ContentView: View {
     private func secondaryButton(title: String, systemImage: String, action: @escaping () -> Void) -> some View {
         Button(action: action) {
             Label(title, systemImage: systemImage)
-                .font(.system(size: 13, weight: .medium, design: .rounded))
+                .font(.system(size: 13, weight: .semibold, design: .rounded))
                 .frame(maxWidth: .infinity)
-                .padding(.vertical, 10)
+                .padding(.vertical, 11)
         }
         .buttonStyle(.plain)
-        .modifier(GlassChipModifier(cornerRadius: PlateauTheme.controlRadius))
+        .foregroundStyle(.primary.opacity(0.85))
+        .background(
+            RoundedRectangle(cornerRadius: PlateauTheme.controlRadius, style: .continuous)
+                .fill(Color.primary.opacity(0.06))
+        )
+        .overlay(
+            RoundedRectangle(cornerRadius: PlateauTheme.controlRadius, style: .continuous)
+                .strokeBorder(Color.primary.opacity(0.08), lineWidth: 1)
+        )
         .help(title)
         .accessibilityLabel(title)
     }
@@ -259,22 +276,6 @@ struct ContentView: View {
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
-    }
-}
-
-private struct GlassChipModifier: ViewModifier {
-    var cornerRadius: CGFloat = 10
-    @Environment(\.accessibilityReduceTransparency) private var reduceTransparency
-
-    func body(content: Content) -> some View {
-        let shape = RoundedRectangle(cornerRadius: cornerRadius, style: .continuous)
-        if reduceTransparency {
-            content.background(shape.fill(Color(nsColor: .controlBackgroundColor)))
-        } else if #available(macOS 26.0, *) {
-            content.glassEffect(.regular.interactive(), in: shape)
-        } else {
-            content.background(shape.fill(.thinMaterial))
-        }
     }
 }
 

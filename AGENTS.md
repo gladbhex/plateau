@@ -34,4 +34,4 @@ Defining feature: persistent interactive Touch Bar while the user works in other
 
 ## Current phase
 
-Stop after the active phase. P03 is premium native glass UI/UX. Do not start P04 (Pip animation, icon packaging, DMG, publication) unless asked.
+Stop after the active phase. P04 is brand asset refinement and Touch Bar identity (v0.3.0). Do not start packaging/DMG/publication unless asked.

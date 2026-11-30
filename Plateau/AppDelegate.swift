@@ -56,6 +56,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
                     FocusSessionController.shared.stop()
                 case "open":
                     AppDelegate.sharedShowWindow()
+                case "settings":
+                    AppDelegate.sharedShowWindow()
+                    NotificationCenter.default.post(name: .plateauOpenSettings, object: nil)
                 default:
                     break
                 }
@@ -103,8 +106,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     private func configureStatusItem() {
         let item = NSStatusBar.system.statusItem(withLength: NSStatusItem.variableLength)
         if let button = item.button {
-            button.title = "⛰"
             button.toolTip = "Plateau — A little space to focus."
+            button.imagePosition = .imageLeading
         }
         statusItem = item
         rebuildMenu()
@@ -159,7 +162,17 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     }
 
     private func refreshStatusItem() {
-        statusItem?.button?.title = FocusSessionController.shared.menuBarTitle
+        guard let button = statusItem?.button else {
+            rebuildMenu()
+            return
+        }
+        let session = FocusSessionController.shared
+        let accent = NSColor(red: 0.42, green: 0.58, blue: 0.46, alpha: 1)
+        let mark = BrandIconRenderer.image(size: 16, accent: accent, template: true)
+        mark.isTemplate = true
+        button.image = mark
+        button.title = session.menuBarTitle
+        button.imagePosition = session.menuBarTitle.isEmpty ? .imageOnly : .imageLeading
         rebuildMenu()
     }
 

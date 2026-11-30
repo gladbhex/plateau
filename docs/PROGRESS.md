@@ -44,25 +44,35 @@ All five previously failing background Touch Bar behaviours now pass physical ha
 - [x] Version **0.2.0**, build **3**
 - [x] Tests, universal binary, local commit, launched for UAT
 
+## Completed (P04)
+
+- [x] Unified brand mark family (app icon, header tile, menu bar template, Touch Bar glyph, landscape)
+- [x] Plateau Track Touch Bar progress (crest/horizon fill; private API untouched)
+- [x] Pip refinement (larger, clearer silhouette, completed mood)
+- [x] Main window + settings visual polish
+- [x] Production AppIcon assets + generator script
+- [x] Screenshots refreshed under `docs/screenshots/`
+- [x] Version **0.3.0**, build **4**
+- [x] Build + unit tests green; app launched for visual UAT
+
 ## Known issues / limitations
 
-- Liquid Glass is macOS 26+ only; earlier OS versions use SwiftUI Materials (intentional, designed fallback)
-- Full Pip animation and app icon packaging deferred to P04
+- Liquid Glass is macOS 26+ only; earlier OS versions use SwiftUI Materials (intentional)
+- Plateau Track uses a crest-in-capsule treatment at Touch Bar scale (full terrain silhouette is too busy at 30pt)
+- App icons are vector-drawn originals rasterised for the asset catalog; further hand-polish of the Dock icon is optional
 - Screencapture of materials can look flatter than live Glass rendering on device
 - Debug distributed notification `dev.arkmedes.plateau.command` exists for local automation/screenshots
+- DMG packaging / publication still deferred
 
-## P03 owner UAT checklist
+## P04 owner UAT checklist
 
-1. Idle window looks calm and native (light + dark)
-2. Start focusing → Focus accent, Pip concentrates, countdown live
-3. Pause / Resume clear and amber-accented when paused
-4. Break mood is softer blue; copy feels friendly
-5. Settings sheet: durations, continuous cycles, menu bar countdown, auto Touch Bar
-6. Preferences survive quit/relaunch
-7. Focus → break happens automatically after a short focus (or confirm with 1-minute focus)
-8. Menu bar countdown readable; window close does not quit
-9. **Regression:** all 16 P02 Touch Bar / companion PASS items still hold
+1. App icon / header tile / menu bar mark feel like one family
+2. Touch Bar progress reads as Plateau Track (crest), not a generic pill
+3. Pip is larger and expression changes are clear across idle / focus / break / paused
+4. Landscape footer is visible but calm
+5. Settings feels compact and intentional
+6. **Regression:** all 16 P02 Touch Bar / companion PASS items still hold
 
-## Next — P04 recommendation
+## Next
 
-Pip animation polish, application icon, and packaging (DMG) — only after P03 visual acceptance. Do not publish remotely yet.
+Packaging (DMG) and optional icon hand-refinement — only after P04 visual acceptance. Do not publish remotely yet.

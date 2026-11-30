@@ -1,5 +1,27 @@
 # Changelog
 
+## 0.3.0 (build 4) — 2026-11-30
+
+### Added
+
+- Cohesive brand asset system: layered flat-topped plateau mark (`BrandMark`)
+- Production AppIcon set (16–1024) and menu-bar template glyph
+- “Plateau Track” Touch Bar progress — horizon/crest fill (visual only)
+- Pip completed expression; clearer silhouette and moods
+
+### Changed
+
+- Main window polish: branded logo tile, crest-tipped timer ring, stronger landscape footer, refined secondary controls
+- Settings sheet: compact grouped glass sections, clearer duration controls
+- Menu bar and Control Strip use the brand mark instead of emoji placeholders
+- Version bump to **0.3.0** (build **4**) for the branding milestone
+
+### Notes
+
+- P02 Touch Bar private bridge / lifecycle unchanged
+- Screenshots: `docs/screenshots/`
+- Icon generator: `scripts/generate_brand_icons.swift`
+
 ## 0.2.0 (build 3) — 2026-11-30
 
 ### Added

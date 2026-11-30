@@ -4,7 +4,7 @@
 
 Persistent Touch Bar while another app is frontmost uses private Control Strip + system-modal APIs isolated in `TouchBarPrivateBridge`. Public `NSTouchBar` remains frontmost-only.
 
-**P02 owner hardware UAT accepted the background integration (16 PASS).** P03 must not rewrite that bridge.
+**P02 owner hardware UAT accepted the background integration (16 PASS).** Do not rewrite that bridge for cosmetics.
 
 ## P02 physical hardware UAT (owner)
 
@@ -18,12 +18,12 @@ Previously failing items that now **PASS** on hardware:
 - Dismiss restores the normal macOS Touch Bar.
 - Plateau can be reopened from the Control Strip.
 
-## P03 Touch Bar changes (visual only)
+## P03 / P04 Touch Bar changes (visual only)
 
-- Phase-coloured custom progress bar (`TouchBarProgressView`)
-- Stronger monospaced countdown contrast
-- Skip control added beside play/pause
-- Brand / bezel colours follow Focus (sage), Break (sky), Paused (amber)
+- **Plateau Track** progress (`TouchBarProgressView`): crest/horizon fill in a soft trench — not a generic pill
+- Phase colours: Focus (sage), Break (sky), Paused (amber)
+- Brand mesa glyph on Control Strip and Touch Bar leading item
+- Skip control beside play/pause; stronger monospaced countdown
 
 **Unchanged:** `TouchBarPrivateBridge`, Control Strip registration, app-switch re-presentation, dismiss/reopen, termination cleanup.
 
