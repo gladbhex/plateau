@@ -4,7 +4,7 @@
 
 Plateau is a playful, minimal focus and break timer for MacBook Pro computers with a Touch Bar. Sessions are controlled from a persistent Touch Bar experience and a small macOS menu bar presence.
 
-This repository is at **P05** — local release candidate **v0.4.0 (build 5)**.
+This repository is at **P05** — artwork-integrated build **v0.4.1 (build 6)** on the P05 local candidate.
 
 ## Install (local DMG)
 
@@ -69,3 +69,4 @@ MIT — see [LICENSE](LICENSE).
 - [docs/TOUCHBAR.md](docs/TOUCHBAR.md)
 - [docs/PROGRESS.md](docs/PROGRESS.md)
 - [docs/RELEASE.md](docs/RELEASE.md)
+- [docs/ASSETS.md](docs/ASSETS.md)

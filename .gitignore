@@ -60,3 +60,8 @@ build/
 
 # Logs
 *.log
+
+# Oversized animation sources (not used at runtime; regenerable)
+plateau-assets/animations/
+*.apng
+*.zip

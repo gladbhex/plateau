@@ -2,13 +2,14 @@
 //  PipView.swift
 //  Plateau
 //
-//  Pip — original sprout micro-mascot with lightweight native motion.
+//  Illustrated Pip from owner-supplied artwork + lightweight native motion.
+//  Frame sequences / APNGs are kept as source only — not loaded at runtime.
 //
 
 import AppKit
 import SwiftUI
 
-enum PipMood {
+enum PipMood: Equatable {
     case idle
     case focus
     case breakTime
@@ -31,16 +32,30 @@ enum PipMood {
             self = pausedFrom == .breakTime ? .breakTime : .paused
         }
     }
+
+    var imageName: String {
+        switch self {
+        case .idle: return "PipIdle"
+        case .focus: return "PipFocus"
+        case .breakTime: return "PipBreak"
+        case .paused: return "PipPaused"
+        case .completed: return "PipCompleted"
+        }
+    }
 }
 
 struct PipView: View {
     var mood: PipMood
-    var size: CGFloat = 72
-    /// When false (or Reduce Motion), Pip stays on static expressions.
+    var size: CGFloat = 110
     var animationsEnabled: Bool = true
+    var celebrationToken: Int = 0
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.scenePhase) private var scenePhase
+
+    @State private var breath: CGFloat = 0
+    @State private var celebrateScale: CGFloat = 1
+    @State private var celebrateLift: CGFloat = 0
 
     var body: some View {
         let motionAllowed = animationsEnabled
@@ -48,18 +63,65 @@ struct PipView: View {
             && !systemReduceMotion
             && scenePhase != .background
 
-        Group {
-            if motionAllowed {
-                TimelineView(.animation(minimumInterval: mood == .paused ? 1.0 : 1.0 / 8.0, paused: false)) { timeline in
-                    pipCanvas(date: timeline.date)
-                }
-            } else {
-                pipCanvas(date: nil)
+        Image(mood.imageName)
+            .resizable()
+            .interpolation(.high)
+            .aspectRatio(contentMode: .fit)
+            .frame(width: size, height: size)
+            .scaleEffect(1 + breath * motionScale + (celebrateScale - 1))
+            .offset(y: -breath * 2.2 * motionOffset + celebrateLift)
+            .accessibilityLabel(accessibilityLabel)
+            .onAppear {
+                if motionAllowed { startBreathing() }
             }
+            .onChange(of: mood) { newMood in
+                breath = 0
+                if motionAllowed {
+                    startBreathing()
+                    if newMood == .completed {
+                        playCelebration()
+                    }
+                }
+            }
+            .onChange(of: celebrationToken) { _ in
+                if mood == .completed, motionAllowed {
+                    playCelebration()
+                }
+            }
+            .onChange(of: animationsEnabled) { enabled in
+                if enabled, motionAllowed {
+                    startBreathing()
+                } else {
+                    withAnimation(nil) { breath = 0 }
+                }
+            }
+            .onChange(of: scenePhase) { phase in
+                if phase == .background {
+                    breath = 0
+                } else if motionAllowed {
+                    startBreathing()
+                }
+            }
+    }
+
+    private var motionScale: CGFloat {
+        switch mood {
+        case .paused: return 0
+        case .focus: return 0.012
+        case .breakTime: return 0.018
+        case .completed: return 0.02
+        case .idle: return 0.016
         }
-        .frame(width: size, height: size)
-        .accessibilityLabel(accessibilityLabel)
-        .animation(reduceMotion ? nil : .easeInOut(duration: 0.28), value: mood)
+    }
+
+    private var motionOffset: CGFloat {
+        switch mood {
+        case .paused: return 0
+        case .focus: return 0.55
+        case .breakTime: return 1.0
+        case .completed: return 0.8
+        case .idle: return 0.85
+        }
     }
 
     private var systemReduceMotion: Bool {
@@ -76,220 +138,35 @@ struct PipView: View {
         }
     }
 
-    private func pipCanvas(date: Date?) -> some View {
-        Canvas { context, canvasSize in
-            let scale = min(canvasSize.width, canvasSize.height) / 72
-            context.scaleBy(x: scale, y: scale)
-            let motion = PipMotion.sample(mood: mood, date: date)
-            drawPip(context: context, motion: motion)
-        }
-    }
-
-    private func drawPip(context: GraphicsContext, motion: PipMotion) {
-        var context = context
-        context.translateBy(x: 0, y: motion.bob)
-
-        // Soft ground shadow
-        context.fill(
-            Path(ellipseIn: CGRect(x: 22, y: 62, width: 28, height: 5)),
-            with: .color(.primary.opacity(0.08))
-        )
-
-        // Pot
-        var pot = Path()
-        pot.move(to: CGPoint(x: 24, y: 48))
-        pot.addLine(to: CGPoint(x: 21, y: 61))
-        pot.addQuadCurve(to: CGPoint(x: 51, y: 61), control: CGPoint(x: 36, y: 64))
-        pot.addLine(to: CGPoint(x: 48, y: 48))
-        pot.closeSubpath()
-        context.fill(pot, with: .color(Color(red: 0.58, green: 0.42, blue: 0.32)))
-
-        context.fill(
-            Path(ellipseIn: CGRect(x: 23, y: 45, width: 26, height: 7)),
-            with: .color(Color(red: 0.36, green: 0.28, blue: 0.22))
-        )
-
-        context.fill(
-            Path(roundedRect: CGRect(x: 21, y: 45, width: 30, height: 5.5), cornerRadius: 2),
-            with: .color(Color(red: 0.70, green: 0.54, blue: 0.40))
-        )
-
-        // Stem
-        var stem = Path()
-        stem.move(to: CGPoint(x: 36, y: 47))
-        stem.addQuadCurve(
-            to: CGPoint(x: 36 + motion.sway, y: 28),
-            control: CGPoint(x: 34.5 + motion.sway * 0.5, y: 38)
-        )
-        context.stroke(stem, with: .color(PlateauTheme.focus), style: StrokeStyle(lineWidth: 3, lineCap: .round))
-
-        drawLeaf(
-            context: context,
-            rect: CGRect(x: 16 + motion.sway, y: 26 + motion.bob * 0.3, width: 16, height: 11),
-            color: PlateauTheme.focusSoft,
-            tilt: -0.35 + motion.leafTilt
-        )
-        drawLeaf(
-            context: context,
-            rect: CGRect(x: 36 + motion.sway, y: 24 + motion.bob * 0.3, width: 16, height: 11),
-            color: PlateauTheme.focus,
-            tilt: 0.35 - motion.leafTilt
-        )
-
-        let headX = 27 + motion.sway
-        let head = Path(ellipseIn: CGRect(x: headX, y: 10, width: 18, height: 18))
-        context.fill(head, with: .color(Color(red: 0.94, green: 0.96, blue: 0.91)))
-        context.stroke(head, with: .color(PlateauTheme.focus.opacity(0.25)), lineWidth: 1)
-
-        if mood == .completed || mood == .idle {
-            var tuft = Path()
-            tuft.move(to: CGPoint(x: 36 + motion.sway, y: 10))
-            tuft.addQuadCurve(
-                to: CGPoint(x: 36 + motion.sway, y: 4 - motion.celebrate),
-                control: CGPoint(x: 33 + motion.sway, y: 7)
-            )
-            context.stroke(tuft, with: .color(PlateauTheme.focus), style: StrokeStyle(lineWidth: 2, lineCap: .round))
-        }
-
-        drawEyes(context: context, motion: motion, headX: headX)
-        drawMouth(context: context, headX: headX)
-
-        if mood == .completed {
-            context.stroke(
-                Path { p in
-                    p.move(to: CGPoint(x: 18, y: 14 - motion.celebrate))
-                    p.addLine(to: CGPoint(x: 21, y: 14 - motion.celebrate))
-                    p.move(to: CGPoint(x: 19.5, y: 12.5 - motion.celebrate))
-                    p.addLine(to: CGPoint(x: 19.5, y: 15.5 - motion.celebrate))
-                },
-                with: .color(PlateauTheme.paused.opacity(0.8)),
-                lineWidth: 1.2
-            )
-            context.stroke(
-                Path { p in
-                    p.move(to: CGPoint(x: 52, y: 16 - motion.celebrate * 0.6))
-                    p.addLine(to: CGPoint(x: 55, y: 16 - motion.celebrate * 0.6))
-                    p.move(to: CGPoint(x: 53.5, y: 14.5 - motion.celebrate * 0.6))
-                    p.addLine(to: CGPoint(x: 53.5, y: 17.5 - motion.celebrate * 0.6))
-                },
-                with: .color(PlateauTheme.focusSoft.opacity(0.9)),
-                lineWidth: 1.2
-            )
-        }
-    }
-
-    private func drawLeaf(context: GraphicsContext, rect: CGRect, color: Color, tilt: Double) {
-        let leaf = Path(ellipseIn: rect)
-        context.drawLayer { layer in
-            layer.translateBy(x: rect.midX, y: rect.midY)
-            layer.rotate(by: .radians(tilt))
-            layer.translateBy(x: -rect.midX, y: -rect.midY)
-            layer.fill(leaf, with: .color(color))
-        }
-    }
-
-    private func drawEyes(context: GraphicsContext, motion: PipMotion, headX: CGFloat) {
-        let lx = headX + 4.4
-        let rx = headX + 11.4
-        if motion.blink {
-            strokeArc(context, from: CGPoint(x: lx, y: 18), to: CGPoint(x: lx + 4, y: 18), control: CGPoint(x: lx + 2, y: 19.5))
-            strokeArc(context, from: CGPoint(x: rx, y: 18), to: CGPoint(x: rx + 4, y: 18), control: CGPoint(x: rx + 2, y: 19.5))
+    private func startBreathing() {
+        guard mood != .paused else {
+            withAnimation(.easeInOut(duration: 0.2)) { breath = 0 }
             return
         }
-
+        let duration: Double
         switch mood {
-        case .breakTime:
-            strokeArc(context, from: CGPoint(x: lx, y: 18), to: CGPoint(x: lx + 4, y: 18), control: CGPoint(x: lx + 2, y: 19.8))
-            strokeArc(context, from: CGPoint(x: rx, y: 18), to: CGPoint(x: rx + 4, y: 18), control: CGPoint(x: rx + 2, y: 19.8))
-        case .focus:
-            context.fill(Path(ellipseIn: CGRect(x: lx + 0.4, y: 16.8, width: 2.6, height: 3.4)), with: .color(.primary.opacity(0.88)))
-            context.fill(Path(ellipseIn: CGRect(x: rx + 0.4, y: 16.8, width: 2.6, height: 3.4)), with: .color(.primary.opacity(0.88)))
-            strokeArc(context, from: CGPoint(x: lx - 0.5, y: 16), to: CGPoint(x: lx + 3.5, y: 15.5), control: CGPoint(x: lx + 1.5, y: 14.8))
-            strokeArc(context, from: CGPoint(x: rx - 0.5, y: 15.5), to: CGPoint(x: rx + 3.5, y: 16), control: CGPoint(x: rx + 1.5, y: 14.8))
-        case .paused:
-            context.fill(Path(ellipseIn: CGRect(x: lx + 0.2, y: 17, width: 2.8, height: 2.8)), with: .color(.primary.opacity(0.72)))
-            context.fill(Path(ellipseIn: CGRect(x: rx + 0.2, y: 17, width: 2.8, height: 2.8)), with: .color(.primary.opacity(0.72)))
-        case .completed:
-            context.fill(Path(ellipseIn: CGRect(x: lx - 0.2, y: 16.5, width: 3.2, height: 3.2)), with: .color(.primary.opacity(0.85)))
-            context.fill(Path(ellipseIn: CGRect(x: rx - 0.2, y: 16.5, width: 3.2, height: 3.2)), with: .color(.primary.opacity(0.85)))
-            context.fill(Path(ellipseIn: CGRect(x: lx + 0.4, y: 17, width: 1.1, height: 1.1)), with: .color(.white.opacity(0.85)))
-            context.fill(Path(ellipseIn: CGRect(x: rx + 0.4, y: 17, width: 1.1, height: 1.1)), with: .color(.white.opacity(0.85)))
-        case .idle:
-            context.fill(Path(ellipseIn: CGRect(x: lx, y: 16.5, width: 3, height: 3)), with: .color(.primary.opacity(0.82)))
-            context.fill(Path(ellipseIn: CGRect(x: rx + 0.2, y: 16.5, width: 3, height: 3)), with: .color(.primary.opacity(0.82)))
-            context.fill(Path(ellipseIn: CGRect(x: lx + 0.7, y: 17, width: 1, height: 1)), with: .color(.white.opacity(0.9)))
-            context.fill(Path(ellipseIn: CGRect(x: rx + 0.9, y: 17, width: 1, height: 1)), with: .color(.white.opacity(0.9)))
+        case .focus: duration = 2.4
+        case .breakTime: duration = 3.2
+        case .completed: duration = 1.6
+        default: duration = 2.8
+        }
+        withAnimation(.easeInOut(duration: duration).repeatForever(autoreverses: true)) {
+            breath = 1
         }
     }
 
-    private func drawMouth(context: GraphicsContext, headX: CGFloat) {
-        let cx = headX + 9
-        var mouth = Path()
-        switch mood {
-        case .idle:
-            mouth.addArc(center: CGPoint(x: cx, y: 22), radius: 2.6, startAngle: .degrees(18), endAngle: .degrees(162), clockwise: false)
-        case .focus:
-            mouth.move(to: CGPoint(x: cx - 2.5, y: 22.5))
-            mouth.addLine(to: CGPoint(x: cx + 2.5, y: 22.5))
-        case .breakTime:
-            mouth.addArc(center: CGPoint(x: cx, y: 21.5), radius: 2.8, startAngle: .degrees(12), endAngle: .degrees(168), clockwise: false)
-        case .paused:
-            mouth.addArc(center: CGPoint(x: cx, y: 22.8), radius: 1.8, startAngle: .degrees(40), endAngle: .degrees(140), clockwise: false)
-        case .completed:
-            mouth.addArc(center: CGPoint(x: cx, y: 21.2), radius: 3.2, startAngle: .degrees(10), endAngle: .degrees(170), clockwise: false)
+    private func playCelebration() {
+        celebrateScale = 1
+        celebrateLift = 0
+        withAnimation(.spring(response: 0.38, dampingFraction: 0.55)) {
+            celebrateScale = 1.08
+            celebrateLift = -6
         }
-        context.stroke(mouth, with: .color(.primary.opacity(0.7)), style: StrokeStyle(lineWidth: 1.25, lineCap: .round))
-    }
-
-    private func strokeArc(_ context: GraphicsContext, from: CGPoint, to: CGPoint, control: CGPoint) {
-        var path = Path()
-        path.move(to: from)
-        path.addQuadCurve(to: to, control: control)
-        context.stroke(path, with: .color(.primary.opacity(0.75)), style: StrokeStyle(lineWidth: 1.3, lineCap: .round))
-    }
-}
-
-private struct PipMotion {
-    var bob: CGFloat = 0
-    var sway: CGFloat = 0
-    var leafTilt: Double = 0
-    var blink: Bool = false
-    var celebrate: CGFloat = 0
-
-    static func sample(mood: PipMood, date: Date?) -> PipMotion {
-        guard let date else { return PipMotion() }
-        let t = date.timeIntervalSinceReferenceDate
-
-        switch mood {
-        case .idle:
-            let bob = CGFloat(sin(t * 1.4) * 1.2)
-            let blinkWindow = t.truncatingRemainder(dividingBy: 4.2)
-            return PipMotion(bob: bob, sway: CGFloat(sin(t * 0.9) * 0.4), leafTilt: sin(t * 1.1) * 0.04, blink: blinkWindow < 0.12)
-        case .focus:
-            return PipMotion(
-                bob: CGFloat(sin(t * 2.2) * 0.55),
-                sway: CGFloat(sin(t * 1.6) * 0.7),
-                leafTilt: sin(t * 1.8) * 0.03,
-                blink: t.truncatingRemainder(dividingBy: 5.5) < 0.1
-            )
-        case .breakTime:
-            return PipMotion(
-                bob: CGFloat(sin(t * 0.9) * 1.6),
-                sway: CGFloat(sin(t * 0.7) * 0.35),
-                leafTilt: sin(t * 0.8) * 0.05,
-                blink: false
-            )
-        case .paused:
-            return PipMotion(bob: 0, sway: 0, leafTilt: 0, blink: false)
-        case .completed:
-            let pulse = abs(sin(t * 4.0))
-            return PipMotion(
-                bob: CGFloat(pulse * -2.2),
-                sway: CGFloat(sin(t * 3.0) * 0.8),
-                leafTilt: sin(t * 3.2) * 0.08,
-                blink: false,
-                celebrate: CGFloat(pulse * 2.5)
-            )
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.55) {
+            withAnimation(.easeOut(duration: 0.45)) {
+                celebrateScale = 1
+                celebrateLift = 0
+            }
         }
     }
 }

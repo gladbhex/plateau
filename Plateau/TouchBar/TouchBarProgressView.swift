@@ -2,15 +2,19 @@
 //  TouchBarProgressView.swift
 //  Plateau
 //
-//  “Plateau Track” — horizon / terrain-inspired progress for the Touch Bar.
-//  Visual only; no private API.
+//  “Plateau Horizon” — miniature layered terrain track for the Touch Bar.
+//  Visual only; no private API. Inspired by supplied touchbar references.
 //
 
 import AppKit
 
 final class TouchBarProgressView: NSView {
     var progress: Double = 0 {
-        didSet { needsDisplay = true }
+        didSet {
+            let a = Int((oldValue * 200).rounded())
+            let b = Int((progress * 200).rounded())
+            if a != b { needsDisplay = true }
+        }
     }
 
     var fillColor: NSColor = NSColor(red: 0.42, green: 0.58, blue: 0.46, alpha: 1) {
@@ -18,71 +22,94 @@ final class TouchBarProgressView: NSView {
     }
 
     override var intrinsicContentSize: NSSize {
-        NSSize(width: 168, height: 24)
+        NSSize(width: 180, height: 26)
     }
 
     override func draw(_ dirtyRect: NSRect) {
         let p = min(max(progress, 0), 1)
-        let track = bounds.insetBy(dx: 1, dy: 5)
+        let track = bounds.insetBy(dx: 1, dy: 4)
+        let radius = track.height / 2
 
-        // Soft trench / sky band
-        let trench = NSBezierPath(roundedRect: track, xRadius: track.height / 2, yRadius: track.height / 2)
-        NSColor.labelColor.withAlphaComponent(0.12).setFill()
+        // Dark trench (OLED-friendly)
+        let trench = NSBezierPath(roundedRect: track, xRadius: radius, yRadius: radius)
+        NSColor.black.withAlphaComponent(0.35).setFill()
         trench.fill()
-
-        // Terrain fill grows as a ridge silhouette clipped to progress width
-        let fillWidth = max(track.height * 0.9, track.width * CGFloat(p))
-        let fillRect = NSRect(x: track.minX, y: track.minY, width: fillWidth, height: track.height)
+        NSColor.labelColor.withAlphaComponent(0.08).setStroke()
+        trench.lineWidth = 1
+        trench.stroke()
 
         NSGraphicsContext.saveGraphicsState()
-        let clip = NSBezierPath(roundedRect: track, xRadius: track.height / 2, yRadius: track.height / 2)
-        clip.addClip()
+        trench.addClip()
 
-        // Base fill capsule
-        let base = NSBezierPath(roundedRect: fillRect, xRadius: fillRect.height / 2, yRadius: fillRect.height / 2)
+        // Unfilled hinterland silhouette (always visible, muted)
+        let fullTerrain = terrainPath(in: track, amplitude: track.height * 0.42)
+        fillColor.withAlphaComponent(0.18).setFill()
+        fullTerrain.fill()
+
+        // Progress-clipped illuminated terrain
+        let fillWidth = max(radius * 1.6, track.width * CGFloat(p))
+        let fillClip = NSBezierPath(rect: NSRect(x: track.minX, y: track.minY, width: fillWidth, height: track.height))
+        fillClip.addClip()
+
+        let lit = terrainPath(in: track, amplitude: track.height * 0.48)
         fillColor.withAlphaComponent(0.92).setFill()
-        base.fill()
+        lit.fill()
 
-        // Terrain ridge along the top of the fill (plateau-inspired)
-        if fillWidth > track.height {
-            let ridge = NSBezierPath()
-            let yMid = fillRect.midY
-            let yTop = fillRect.maxY - 1.5
-            let x0 = fillRect.minX + 4
-            let x1 = fillRect.maxX - 3
-            ridge.move(to: NSPoint(x: x0, y: yMid))
-            ridge.line(to: NSPoint(x: x0 + fillWidth * 0.12, y: yMid - 1))
-            ridge.line(to: NSPoint(x: x0 + fillWidth * 0.22, y: yMid + 1.5))
-            // Flat crest
-            let crestStart = x0 + fillWidth * 0.34
-            let crestEnd = min(x1 - 8, x0 + fillWidth * 0.62)
-            ridge.line(to: NSPoint(x: crestStart, y: yTop))
-            ridge.line(to: NSPoint(x: crestEnd, y: yTop))
-            ridge.line(to: NSPoint(x: crestEnd + 6, y: yMid + 1))
-            ridge.line(to: NSPoint(x: x1, y: yMid))
-            ridge.line(to: NSPoint(x: x1, y: fillRect.minY + 1))
-            ridge.line(to: NSPoint(x: x0, y: fillRect.minY + 1))
-            ridge.close()
-            fillColor.blended(withFraction: 0.25, of: .white)?.setFill()
-            ridge.fill()
-
-            // Crest highlight
-            let cap = NSBezierPath(
-                roundedRect: NSRect(x: crestStart, y: yTop - 1.2, width: max(4, crestEnd - crestStart), height: 2.2),
-                xRadius: 1,
-                yRadius: 1
-            )
-            NSColor.white.withAlphaComponent(0.55).setFill()
-            cap.fill()
-        }
+        // Soft ridge highlight along crest
+        let ridge = crestStroke(in: track, amplitude: track.height * 0.48)
+        NSColor.white.withAlphaComponent(0.45).setStroke()
+        ridge.lineWidth = 1.2
+        ridge.lineCapStyle = .round
+        ridge.stroke()
 
         NSGraphicsContext.restoreGraphicsState()
 
-        // Leading “trailhead” pip
-        let pipR: CGFloat = 2.4
-        let pipCenter = NSPoint(x: track.minX + pipR + 2, y: track.midY)
-        let pip = NSBezierPath(ovalIn: NSRect(x: pipCenter.x - pipR, y: pipCenter.y - pipR, width: pipR * 2, height: pipR * 2))
-        NSColor.white.withAlphaComponent(0.85).setFill()
-        pip.fill()
+        // Leading sun / marker at progress edge
+        if p > 0.02 {
+            let markerX = track.minX + fillWidth - 3
+            let markerY = track.midY + track.height * 0.12
+            let r: CGFloat = 3.2
+            let sun = NSBezierPath(ovalIn: NSRect(x: markerX - r, y: markerY - r, width: r * 2, height: r * 2))
+            (fillColor.blended(withFraction: 0.45, of: .white) ?? .white).setFill()
+            sun.fill()
+            NSColor.white.withAlphaComponent(0.55).setStroke()
+            sun.lineWidth = 0.8
+            sun.stroke()
+        }
+    }
+
+    /// Rolling plateau silhouette filling the lower portion of the track.
+    private func terrainPath(in track: NSRect, amplitude: CGFloat) -> NSBezierPath {
+        let path = NSBezierPath()
+        let baseY = track.minY
+        let crestY = track.minY + amplitude
+        let w = track.width
+        let x0 = track.minX
+
+        path.move(to: NSPoint(x: x0, y: baseY))
+        path.line(to: NSPoint(x: x0, y: baseY + amplitude * 0.35))
+        path.line(to: NSPoint(x: x0 + w * 0.10, y: baseY + amplitude * 0.55))
+        path.line(to: NSPoint(x: x0 + w * 0.18, y: baseY + amplitude * 0.52))
+        // Flat crest
+        path.line(to: NSPoint(x: x0 + w * 0.28, y: crestY))
+        path.line(to: NSPoint(x: x0 + w * 0.46, y: crestY))
+        path.line(to: NSPoint(x: x0 + w * 0.54, y: baseY + amplitude * 0.62))
+        path.line(to: NSPoint(x: x0 + w * 0.66, y: baseY + amplitude * 0.72))
+        path.line(to: NSPoint(x: x0 + w * 0.78, y: baseY + amplitude * 0.50))
+        path.line(to: NSPoint(x: x0 + w * 0.90, y: baseY + amplitude * 0.58))
+        path.line(to: NSPoint(x: x0 + w, y: baseY + amplitude * 0.30))
+        path.line(to: NSPoint(x: x0 + w, y: baseY))
+        path.close()
+        return path
+    }
+
+    private func crestStroke(in track: NSRect, amplitude: CGFloat) -> NSBezierPath {
+        let path = NSBezierPath()
+        let crestY = track.minY + amplitude
+        let w = track.width
+        let x0 = track.minX
+        path.move(to: NSPoint(x: x0 + w * 0.28, y: crestY))
+        path.line(to: NSPoint(x: x0 + w * 0.46, y: crestY))
+        return path
     }
 }

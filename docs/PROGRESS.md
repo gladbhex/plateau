@@ -39,6 +39,26 @@ Owner advanced to P05 (local release candidate) without recording a separate FAI
 6. Open at login toggle reflects real SMAppService state (13+)
 7. **Regression:** P02 Touch Bar 16 PASS behaviours still hold
 
+
+## Completed (P05-A)
+
+- [x] Integrated owner-supplied Pip / landscape / brand / app icon artwork
+- [x] Native Pip motion (no bundled frame sequences)
+- [x] Plateau Horizon Touch Bar visual (bridge untouched)
+- [x] Screenshots refreshed; tests 15/15
+- [x] Version **0.4.1**, build **6**
+- [x] `docs/ASSETS.md` + prepare_artwork.py
+
+## P05-A owner UAT checklist
+
+1. Pip looks premium and distinct in idle / focus / break / paused
+2. Landscape footer adds atmosphere without hurting contrast
+3. App icon recognisable in Dock / About
+4. Menu bar glyph is monochrome template
+5. Touch Bar horizon track reads as Plateau, not a generic pill
+6. Animations calm; Reduce Motion / preference respected
+7. **Regression:** P02 Touch Bar lifecycle + P05 preferences still work
+
 ## Next
 
 Public open-source publication (GitHub remote, Developer ID, notarisation) only with explicit owner approval.

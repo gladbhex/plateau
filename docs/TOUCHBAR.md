@@ -31,6 +31,10 @@ Previously failing items that now **PASS** on hardware:
 
 Private APIs may change; unsuitable for App Store; debounce re-presents to avoid rate-limiting.
 
+## P05-A visual
+
+Touch Bar progress is **Plateau Horizon**: layered terrain silhouette clipped by live progress, crest highlight, leading sun marker. Countdown/controls remain native. Private bridge unchanged.
+
 ## P05 note
 
 No private-bridge changes in the local release candidate. Plateau Track visuals and brand glyph remain. Owner hardware regression for the P02 PASS list is still the acceptance source of truth.

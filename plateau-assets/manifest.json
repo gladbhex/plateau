@@ -1,0 +1,38 @@
+{
+  "pip_canvas": [
+    512,
+    512
+  ],
+  "animation": {
+    "idle": {
+      "frames": 24,
+      "frame_duration_ms": 100,
+      "loop": true
+    },
+    "focus": {
+      "frames": 24,
+      "frame_duration_ms": 100,
+      "loop": true
+    },
+    "break": {
+      "frames": 24,
+      "frame_duration_ms": 100,
+      "loop": true
+    },
+    "paused": {
+      "frames": 24,
+      "frame_duration_ms": 100,
+      "loop": true
+    },
+    "completed": {
+      "frames": 18,
+      "frame_duration_ms": 75,
+      "loop": false
+    },
+    "sleepy": {
+      "frames": 24,
+      "frame_duration_ms": 100,
+      "loop": true
+    }
+  }
+}

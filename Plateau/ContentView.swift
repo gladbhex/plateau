@@ -12,6 +12,7 @@ struct ContentView: View {
 
     @State private var showSettings = false
     @State private var showAbout = false
+    @State private var celebrationToken = 0
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
@@ -31,7 +32,7 @@ struct ContentView: View {
             .padding(.bottom, 18)
         }
         .frame(width: PlateauTheme.windowWidth)
-        .frame(minHeight: 540)
+        .frame(minHeight: 580)
         .sheet(isPresented: $showSettings) {
             SettingsView()
         }
@@ -43,6 +44,11 @@ struct ContentView: View {
         }
         .onReceive(NotificationCenter.default.publisher(for: .plateauOpenAbout)) { _ in
             showAbout = true
+        }
+        .onChange(of: session.justCompletedCycle) { completed in
+            if completed {
+                celebrationToken += 1
+            }
         }
         .onChange(of: preferences.focusMinutes) { _ in
             session.syncDurationsFromPreferencesIfIdle()
@@ -56,9 +62,12 @@ struct ContentView: View {
     }
 
     private var header: some View {
-        HStack(alignment: .center, spacing: 12) {
+        HStack(alignment: .center, spacing: 10) {
+            // Clear traffic-light cluster (fullSizeContentView).
+            Color.clear.frame(width: 52, height: 1)
+
             BrandMarkView(
-                size: 34,
+                size: 36,
                 accent: PlateauTheme.accent(for: session.phase, pausedFrom: session.pausedFrom),
                 style: .tile
             )
@@ -97,21 +106,23 @@ struct ContentView: View {
             completed: session.justCompletedCycle
         )
 
-        return GlassSurface(padding: 18) {
-            VStack(spacing: 12) {
+        return GlassSurface(padding: 16) {
+            VStack(spacing: 10) {
                 ZStack {
-                    CircularProgressView(progress: progressValue, accent: accent, lineWidth: 10)
-                        .frame(width: 210, height: 210)
+                    CircularProgressView(progress: progressValue, accent: accent, lineWidth: 11)
+                        .frame(width: 236, height: 236)
 
-                    VStack(spacing: 6) {
+                    VStack(spacing: 4) {
                         PipView(
                             mood: pipMood,
-                            size: 64,
-                            animationsEnabled: preferences.pipAnimationEnabled
+                            size: 112,
+                            animationsEnabled: preferences.pipAnimationEnabled,
+                            celebrationToken: celebrationToken
                         )
+                        .offset(y: -4)
 
                         Text(session.phase == .idle ? session.configuredFocusCountdown : session.countdownText)
-                            .font(.system(size: 42, weight: .ultraLight, design: .rounded))
+                            .font(.system(size: 40, weight: .ultraLight, design: .rounded))
                             .monospacedDigit()
                             .foregroundStyle(.primary)
                             .frame(minWidth: 140)

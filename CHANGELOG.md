@@ -1,5 +1,22 @@
 # Changelog
 
+## 0.4.1 (build 6) — 2026-11-30
+
+### Added
+- Owner-supplied illustrated Pip, landscapes, mesa brand marks, and app icon
+- Plateau Horizon Touch Bar terrain track (live draw; bridge unchanged)
+- `scripts/prepare_artwork.py` + `docs/ASSETS.md`
+
+### Changed
+- Pip uses raster artwork with native breathing / one-shot celebration
+- Main window composition (~112pt Pip, illustrated footer)
+- Menu bar / Control Strip use mesa template glyph
+- Version **0.4.1** / build **6** (artwork pass on top of P05)
+
+### Notes
+- Animation frame packs / APNGs not shipped in the app bundle
+- App icon master resolution limited by supplied concept enlarge
+
 ## 0.4.0 (build 5) — 2026-11-30
 
 Local release candidate.

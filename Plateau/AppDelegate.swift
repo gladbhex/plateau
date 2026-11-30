@@ -258,7 +258,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
         if let welcomeWindow {
             welcomeWindow.contentViewController = NSHostingController(rootView: ContentView())
-            welcomeWindow.setContentSize(NSSize(width: PlateauTheme.windowWidth, height: 560))
+            welcomeWindow.setContentSize(NSSize(width: PlateauTheme.windowWidth, height: 600))
             welcomeWindow.makeKeyAndOrderFront(nil)
             NSApp.activate(ignoringOtherApps: true)
             DispatchQueue.main.asyncAfter(deadline: .now() + 0.3) { [weak self] in
@@ -269,7 +269,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
         let hosting = NSHostingController(rootView: ContentView())
         let window = NSWindow(
-            contentRect: NSRect(x: 0, y: 0, width: PlateauTheme.windowWidth, height: 560),
+            contentRect: NSRect(x: 0, y: 0, width: PlateauTheme.windowWidth, height: 600),
             styleMask: [.titled, .closable, .miniaturizable, .fullSizeContentView],
             backing: .buffered,
             defer: false
@@ -281,7 +281,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         window.isMovableByWindowBackground = true
         window.contentViewController = hosting
         window.delegate = self
-        window.setContentSize(NSSize(width: PlateauTheme.windowWidth, height: 560))
+        window.setContentSize(NSSize(width: PlateauTheme.windowWidth, height: 600))
         window.center()
         window.makeKeyAndOrderFront(nil)
         welcomeWindow = window

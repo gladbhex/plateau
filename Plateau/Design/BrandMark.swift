@@ -2,15 +2,14 @@
 //  BrandMark.swift
 //  Plateau
 //
-//  Cohesive flat-topped plateau mark used across window, menu bar, Touch Bar, and icons.
+//  Brand mark: illustrated mesa asset for UI; vector paths retained for Touch Bar drawing.
 //
 
 import AppKit
 import SwiftUI
 
-/// Layered mesa silhouette — readable from 16pt menu-bar size up to app-icon size.
+/// Layered mesa silhouette — used by Touch Bar horizon and lightweight fallbacks.
 enum PlateauBrandPaths {
-    /// Primary filled plateau (flat crest).
     static func mesa(in rect: CGRect) -> Path {
         var path = Path()
         let w = rect.width
@@ -21,7 +20,6 @@ enum PlateauBrandPaths {
         path.addLine(to: CGPoint(x: o.x + w * 0.10, y: o.y + h * 0.58))
         path.addLine(to: CGPoint(x: o.x + w * 0.22, y: o.y + h * 0.58))
         path.addLine(to: CGPoint(x: o.x + w * 0.30, y: o.y + h * 0.28))
-        // Flat crest — the “plateau”
         path.addLine(to: CGPoint(x: o.x + w * 0.58, y: o.y + h * 0.28))
         path.addLine(to: CGPoint(x: o.x + w * 0.66, y: o.y + h * 0.48))
         path.addLine(to: CGPoint(x: o.x + w * 0.78, y: o.y + h * 0.42))
@@ -31,7 +29,6 @@ enum PlateauBrandPaths {
         return path
     }
 
-    /// Soft hinterland ridge behind the mesa.
     static func hinterland(in rect: CGRect) -> Path {
         var path = Path()
         let w = rect.width
@@ -49,7 +46,6 @@ enum PlateauBrandPaths {
         return path
     }
 
-    /// Thin crest highlight along the flat top.
     static func crestCap(in rect: CGRect) -> Path {
         var path = Path()
         let w = rect.width
@@ -71,23 +67,12 @@ struct BrandMarkView: View {
     var style: Style = .tile
 
     enum Style {
-        case tile      // rounded header badge
-        case plain     // mark only
+        case tile
+        case plain
         case monochrome
     }
 
     var body: some View {
-        let mark = ZStack {
-            PlateauBrandPaths.hinterland(in: CGRect(x: 0, y: 0, width: 100, height: 70))
-                .fill(accent.opacity(style == .monochrome ? 0.35 : 0.28))
-            PlateauBrandPaths.mesa(in: CGRect(x: 0, y: 0, width: 100, height: 70))
-                .fill(accent)
-            PlateauBrandPaths.crestCap(in: CGRect(x: 0, y: 0, width: 100, height: 70))
-                .fill(Color.white.opacity(style == .monochrome ? 0.55 : 0.35))
-        }
-        .frame(width: 100, height: 70)
-        .frame(width: size * 0.78, height: size * 0.55)
-
         Group {
             switch style {
             case .tile:
@@ -95,20 +80,35 @@ struct BrandMarkView: View {
                     RoundedRectangle(cornerRadius: size * 0.24, style: .continuous)
                         .fill(
                             LinearGradient(
-                                colors: [accent.opacity(0.22), accent.opacity(0.10)],
+                                colors: [accent.opacity(0.20), accent.opacity(0.08)],
                                 startPoint: .topLeading,
                                 endPoint: .bottomTrailing
                             )
                         )
                     RoundedRectangle(cornerRadius: size * 0.24, style: .continuous)
                         .strokeBorder(accent.opacity(0.28), lineWidth: 1)
-                    mark
+                    Image("MesaSage")
+                        .resizable()
+                        .interpolation(.high)
+                        .aspectRatio(contentMode: .fit)
+                        .frame(width: size * 0.72, height: size * 0.52)
                         .offset(y: size * 0.04)
                 }
                 .frame(width: size, height: size)
-            case .plain, .monochrome:
-                mark
-                    .frame(width: size, height: size)
+            case .plain:
+                Image("MesaSage")
+                    .resizable()
+                    .interpolation(.high)
+                    .aspectRatio(contentMode: .fit)
+                    .frame(width: size, height: size * 0.72)
+            case .monochrome:
+                Image("MesaTemplate")
+                    .renderingMode(.template)
+                    .resizable()
+                    .interpolation(.high)
+                    .aspectRatio(contentMode: .fit)
+                    .foregroundStyle(accent)
+                    .frame(width: size, height: size * 0.72)
             }
         }
         .accessibilityHidden(true)
@@ -116,73 +116,76 @@ struct BrandMarkView: View {
 }
 
 struct LandscapeFooter: View {
-    var accent: Color
-    var height: CGFloat = 110
+    var phase: SessionPhase
+    var pausedFrom: SessionPhase?
+    var height: CGFloat = 128
 
     @Environment(\.colorScheme) private var colorScheme
 
+    private var imageName: String {
+        switch phase {
+        case .breakTime:
+            return "LandscapeBreak"
+        case .paused:
+            return pausedFrom == .breakTime ? "LandscapeBreak" : "LandscapePaused"
+        case .focus, .idle:
+            return "LandscapeFocus"
+        }
+    }
+
     var body: some View {
-        GeometryReader { geo in
-            let rect = CGRect(x: 0, y: 0, width: geo.size.width, height: geo.size.height)
-            ZStack(alignment: .bottom) {
-                PlateauBrandPaths.hinterland(in: rect)
-                    .fill(accent.opacity(colorScheme == .dark ? 0.20 : 0.16))
-                PlateauBrandPaths.mesa(in: rect.insetBy(dx: geo.size.width * 0.04, dy: 0))
-                    .fill(accent.opacity(colorScheme == .dark ? 0.32 : 0.24))
-                // Soft mist band
+        Image(imageName)
+            .resizable()
+            .interpolation(.high)
+            .scaledToFill()
+            .frame(height: height)
+            .clipped()
+            .opacity(colorScheme == .dark ? 0.55 : 0.72)
+            .mask(
                 LinearGradient(
-                    colors: [
-                        Color.clear,
-                        (colorScheme == .dark ? Color.black.opacity(0.15) : Color.white.opacity(0.35))
-                    ],
+                    colors: [.clear, .black.opacity(0.55), .black.opacity(0.9)],
                     startPoint: .top,
                     endPoint: .bottom
                 )
-                .frame(height: height * 0.45)
-            }
-        }
-        .frame(height: height)
-        .allowsHitTesting(false)
+            )
+            .allowsHitTesting(false)
+            .accessibilityHidden(true)
     }
 }
 
 enum BrandIconRenderer {
-    /// Renders the brand mark into an NSImage (used for menu bar + asset generation).
+    /// Menu bar / Control Strip glyph from the template asset (falls back to vector mesa).
     static func image(size: CGFloat, accent: NSColor, template: Bool = false) -> NSImage {
+        if template, let named = NSImage(named: "MesaTemplate") {
+            let scaled = NSImage(size: NSSize(width: size, height: size))
+            scaled.lockFocus()
+            let rect = NSRect(x: 0, y: size * 0.15, width: size, height: size * 0.7)
+            named.draw(in: rect, from: .zero, operation: .sourceOver, fraction: 1)
+            scaled.unlockFocus()
+            scaled.isTemplate = true
+            return scaled
+        }
+
+        if let named = NSImage(named: "MesaSage") {
+            let scaled = NSImage(size: NSSize(width: size, height: size))
+            scaled.lockFocus()
+            let rect = NSRect(x: 0, y: size * 0.15, width: size, height: size * 0.7)
+            named.draw(in: rect, from: .zero, operation: .sourceOver, fraction: 1)
+            scaled.unlockFocus()
+            return scaled
+        }
+
         let image = NSImage(size: NSSize(width: size, height: size))
         image.lockFocus()
         defer { image.unlockFocus() }
-
         let rect = NSRect(x: size * 0.08, y: size * 0.18, width: size * 0.84, height: size * 0.62)
-
-        // Hinterland
         let back = mesaBezier(in: hinterlandRect(rect), hinterland: true)
         (template ? NSColor.black.withAlphaComponent(0.35) : accent.withAlphaComponent(0.35)).setFill()
         back.fill()
-
-        // Mesa
         let front = mesaBezier(in: rect, hinterland: false)
         (template ? NSColor.black : accent).setFill()
         front.fill()
-
-        // Crest
-        let crestY = rect.minY + rect.height * 0.72
-        let crest = NSBezierPath(
-            roundedRect: NSRect(
-                x: rect.minX + rect.width * 0.30,
-                y: crestY,
-                width: rect.width * 0.28,
-                height: max(1.2, size * 0.04)
-            ),
-            xRadius: 1,
-            yRadius: 1
-        )
-        (template ? NSColor.black.withAlphaComponent(0.2) : NSColor.white.withAlphaComponent(0.45)).setFill()
-        crest.fill()
-
-        if template {
-            image.isTemplate = true
-        }
+        if template { image.isTemplate = true }
         return image
     }
 
@@ -195,7 +198,6 @@ enum BrandIconRenderer {
         let w = rect.width
         let h = rect.height
         let o = rect.origin
-
         if hinterland {
             path.move(to: NSPoint(x: o.x, y: o.y))
             path.line(to: NSPoint(x: o.x + w * 0.18, y: o.y + h * 0.48))

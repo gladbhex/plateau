@@ -3,6 +3,7 @@
 //  Plateau
 //
 
+import AppKit
 import SwiftUI
 
 struct AboutView: View {
@@ -22,7 +23,12 @@ struct AboutView: View {
                     .keyboardShortcut(.defaultAction)
             }
 
-            BrandMarkView(size: 56, accent: PlateauTheme.focus, style: .tile)
+            Image(nsImage: NSApplication.shared.applicationIconImage)
+                .resizable()
+                .interpolation(.high)
+                .frame(width: 72, height: 72)
+                .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
+                .shadow(color: .black.opacity(0.12), radius: 6, y: 2)
 
             VStack(spacing: 4) {
                 Text("Plateau")
@@ -47,6 +53,10 @@ struct AboutView: View {
                     Text("Licence: MIT — Copyright © 2026 Arkmedes")
                         .font(.system(size: 11))
                         .foregroundStyle(.secondary)
+                    Text("Character and landscape artwork supplied by the owner (AI-generated).")
+                        .font(.system(size: 10))
+                        .foregroundStyle(.tertiary)
+                        .fixedSize(horizontal: false, vertical: true)
                 }
             }
         }
