@@ -1,0 +1,44 @@
+# Product — Plateau
+
+## Vision
+
+Plateau is a playful, minimal focus and break timer designed primarily for MacBook Pro computers with a Touch Bar.
+
+**Tagline:** A little space to focus.
+
+The user configures focus and break durations in a beautiful native glass-like macOS interface. The app continues from the menu bar. The defining feature is a persistent Touch Bar session that remains available while working in other applications.
+
+During focus, a progress bar gradually fills. During breaks, it gradually drains. Users can control sessions from the Touch Bar.
+
+A small animated sprout character named **Pip** is planned for later versions.
+
+## Version one (intended product, not yet built)
+
+Planned for post-PoC phases:
+
+- Configurable focus and break durations
+- Menu bar presence with simple status
+- Persistent interactive Touch Bar progress + controls
+- Native macOS visual design (glass-like materials)
+- Local-only preferences (no accounts)
+- Graceful behaviour without Touch Bar hardware
+
+## Explicit exclusions (for now)
+
+- Backend services, sync, accounts
+- Analytics / telemetry
+- Internet connectivity requirements
+- iOS / iPadOS / Watch companions
+- App Store submission tooling in early phases
+- Complex plugin systems or third-party dependency stacks
+
+## P01 scope (this milestone)
+
+- Prove the native macOS project builds locally
+- Prove standard and background Touch Bar approaches
+- Document feasibility, risks, and next steps
+- Do **not** ship the full timer product yet
+
+## Open-source model
+
+Intended licence: **MIT**. Hobby-friendly, readable codebase, no remote publish in P01.
