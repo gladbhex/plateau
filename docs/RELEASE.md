@@ -1,17 +1,24 @@
-# Release — Plateau local candidate
+# Release — Plateau
 
 ## Version
 
 - Marketing: **0.5.0**
 - Build: **8**
 - Bundle ID: `dev.arkmedes.plateau`
+- Accepted application commit: **`58bca18`**
+- Owner-accepted DMG SHA-256:  
+  `9dd30d41e528d2987c636ac8068d37e24c7651f75f9b912b1e135ad1283ce5bd`
 
 ## Install from DMG
 
-1. Open `dist/Plateau-0.5.0-build8.dmg`.
-2. Drag **Plateau** into **Applications**.
-3. Launch from Applications (first launch of an ad-hoc signed build may require right-click → Open).
-4. Uninstall: quit Plateau, delete `Plateau.app` from Applications. Optional: remove `defaults` domain `dev.arkmedes.plateau`.
+1. Download `Plateau-0.5.0-build8.dmg` from GitHub Releases (or use the local `dist/` copy).
+2. Open the disk image and drag **Plateau** into **Applications**.
+3. Launch from Applications.
+4. Uninstall: quit Plateau, delete `Plateau.app`. Optional: `defaults delete dev.arkmedes.plateau`.
+
+### Signing disclosure
+
+The first public beta is **ad hoc signed**, **not** Developer ID signed, and **not notarised**. Gatekeeper may restrict downloads. Do not disable SIP or Gatekeeper globally. See Apple’s guidance: https://support.apple.com/en-gb/102445
 
 ## Build from source
 
@@ -20,43 +27,44 @@
 ./scripts/package.sh    # DMG + sha256 → dist/
 ```
 
-Debug:
-
 ```bash
 xcodebuild -project Plateau.xcodeproj -scheme Plateau \
-  -configuration Debug -destination 'platform=macOS' build
+  -configuration Debug -destination 'platform=macOS' build test
 ```
 
-Brand icons: `swift scripts/generate_brand_icons.swift "$(pwd)"`
+## Verified configuration
 
-## Tested configuration
+| Area | Detail |
+|------|--------|
+| Hardware | Intel MacBookPro16,2, physical Touch Bar |
+| OS (UAT) | macOS 26.7.2 |
+| Tooling | Xcode 26.5 / Swift 6.x (local); CI selects Xcode 26.5 on `macos-26` |
+| Deployment target | macOS 12.0 |
+| Architecture | Universal `x86_64` + `arm64` |
+| Owner UAT | 30 PASS / 0 FAIL / 0 NOT TESTED |
 
-- Development / packaging host: Intel MacBookPro16,2 (physical Touch Bar)
-- Tooling: Xcode with macOS 26.x SDK
-- Deployment target: macOS 12.0
-- Universal binary: `x86_64` + `arm64` (verified with `lipo` on the Release artifact)
+Apple Silicon runtime and older macOS runtimes are **not** independently verified.
 
-Apple Silicon runtime and older macOS runtimes are not claimed beyond the deployment target unless separately exercised.
+## Artifact provenance
 
-## Signing & notarisation
+| Artifact | Provenance |
+|----------|------------|
+| Owner-accepted DMG | Built locally from `58bca18`, physically UAT’d |
+| CI Release workflow | Rebuild for repeatability — checksum may differ |
 
-- Local Release DMG is **ad-hoc signed** (`codesign` identity `-`) unless you override `CODE_SIGN_IDENTITY`.
-- **Not notarised.** Gatekeeper will warn on other Macs until Developer ID + notarisation are added.
-- An Apple Development identity may exist on the build machine; it is not claimed as Developer ID distribution signing.
+Do not mix checksums across artifacts.
 
 ## Private API
 
-Touch Bar Control Strip persistence uses private APIs (see `docs/TOUCHBAR.md`). Unsuitable for Mac App Store. Behaviour accepted on physical Touch Bar hardware in P02.
+Touch Bar Control Strip persistence uses private APIs (see `docs/TOUCHBAR.md`). Unsuitable for Mac App Store.
 
 ## Privacy
 
-No accounts, analytics, network features, or remote notifications. Optional local UserNotifications only. Preferences stay in UserDefaults on-device.
+No accounts, analytics SDKs, or remote push in source. Optional local UserNotifications only.
 
 ## Known limitations
 
-- Ad-hoc signing / no notarisation.
-- Launch at login uses `SMAppService` (macOS 13+); earlier systems show the toggle disabled.
-- Login items often need the app installed under `/Applications`.
-- Completion sounds use built-in system sounds (`Glass`, `Purr`).
-- App icon master resolution is limited by the supplied concept artwork.
-- Unused animation frame archives are not bundled (source-only under `plateau-assets/`).
+- Ad-hoc signing / no notarisation
+- Launch at login: `SMAppService`, macOS 13+, typically Applications install
+- App icon master resolution limited by supplied concept art
+- Animation frame archives not bundled

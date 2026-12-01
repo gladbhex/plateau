@@ -1,0 +1,57 @@
+# Build and test Plateau on a GitHub-hosted macOS runner.
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  build-test:
+    name: Build & test
+    runs-on: macos-26
+    timeout-minutes: 45
+
+    steps:
+      - name: Check out
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+
+      - name: Select Xcode 26.5
+        run: |
+          sudo xcode-select -s /Applications/Xcode_26.5.app/Contents/Developer
+          echo "### Toolchain" >> "$GITHUB_STEP_SUMMARY"
+          echo "- macOS: $(sw_vers -productVersion) ($(sw_vers -buildVersion))" >> "$GITHUB_STEP_SUMMARY"
+          echo "- Runner arch: $(uname -m)" >> "$GITHUB_STEP_SUMMARY"
+          xcodebuild -version | tee /tmp/xcode-version.txt
+          echo "- Xcode: $(head -1 /tmp/xcode-version.txt)" >> "$GITHUB_STEP_SUMMARY"
+          echo "- Swift: $(swift --version | head -1)" >> "$GITHUB_STEP_SUMMARY"
+          echo "- Selected: $(xcode-select -p)" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Build Debug
+        run: |
+          xcodebuild \
+            -project Plateau.xcodeproj \
+            -scheme Plateau \
+            -configuration Debug \
+            -destination 'platform=macOS' \
+            -derivedDataPath build/DerivedData-CI \
+            build
+
+      - name: Test
+        run: |
+          xcodebuild \
+            -project Plateau.xcodeproj \
+            -scheme Plateau \
+            -configuration Debug \
+            -destination 'platform=macOS' \
+            -derivedDataPath build/DerivedData-CI \
+            test

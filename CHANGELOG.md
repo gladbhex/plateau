@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.5.0 (build 8) — 2026-11-30 · public beta prep (P06)
+
+Application binary unchanged from the owner-accepted local Release candidate (`58bca18`).
+
+### Documentation & repository
+
+- Public README, CONTRIBUTING, NOTICE, issue templates
+- GitHub Actions CI and Release workflows
+- Owner UAT recorded: **30 PASS**
+- First public beta draft release uses the **owner-accepted** DMG checksum
+
 ## 0.5.0 (build 8) — 2026-11-30
 
 First local installable release candidate.

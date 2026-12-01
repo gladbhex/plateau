@@ -1,0 +1,27 @@
+# Notices
+
+## Plateau
+
+Copyright © 2026 Arkmedes  
+Licence: MIT — see LICENSE.
+
+## Artwork
+
+Pip character art, landscape illustrations, mesa brand marks, and the application icon were supplied by the project owner as AI-generated assets, then integrated and optimised for Plateau. They are redistributed with this project for use with Plateau.
+
+AI-generated imagery may not be treated as traditional copyrightable authorship in every jurisdiction. No warranty of exclusive ownership or unrestricted third-party clearance is made beyond the project’s stated redistribution intent for these bundled assets.
+
+See docs/ASSETS.md for mapping and regeneration notes. Oversized animation frame packs are not part of the runtime app and are not required to build Plateau.
+
+## Touch Bar private API techniques
+
+`Plateau/TouchBar/TouchBarPrivateBridge.*` is an original Plateau implementation that resolves private Control Strip / system-modal symbols at runtime.
+
+Publicly discussed techniques in MIT-licensed community projects informed the feasibility research, including references such as:
+
+- touch-baer
+- touchtest
+- TouchBarKit
+- MTMR
+
+Plateau does not vendor those projects’ source trees. Their names are listed for attribution of inspiration only. Consult each project’s own licence if you reuse their code elsewhere.

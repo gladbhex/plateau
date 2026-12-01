@@ -39,8 +39,9 @@ A small sprout companion named **Pip** sits inside the timer with phase-aware ex
 - **P04:** Brand asset system, Plateau Track, Pip/settings polish — `0.3.0`
 - **P05:** Local release candidate features — sounds, notifications, login item, packaging — `0.4.0`
 - **P05-A / A.1:** Premium artwork + main-window layout correction — `0.4.1` / `0.4.2`
-- **P05-B:** Final local installable release candidate — `0.5.0`
+- **P05-B:** Final local installable release candidate — `0.5.0` (owner UAT **30 PASS**)
+- **P06:** Open-source GitHub publication / first public beta (docs + CI; app freeze on `58bca18`)
 
 ## Open-source model
 
-Licence: **MIT** (code). Artwork provenance documented in `docs/ASSETS.md`. Local DMG only until owner approves public publication.
+Licence: **MIT** (code). Artwork provenance in `docs/ASSETS.md` and `NOTICE`. Public GitHub Releases for the ad-hoc beta; Developer ID / notarisation are future work.

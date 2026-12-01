@@ -2,9 +2,11 @@
 
 ## Provenance
 
-Owner-supplied AI-generated artwork pack extracted to `plateau-assets/`.
+Owner-supplied **AI-generated** artwork pack extracted to `plateau-assets/`, then integrated and optimised for Plateau.
 
 Production runtime assets live in `Plateau/Assets.xcassets/`. Source masters remain under `plateau-assets/` (except oversized `animations/`, gitignored).
+
+Redistribution of the bundled runtime assets with Plateau is intended under the project MIT grant for this repository, subject to applicable rights. AI-generated works may receive different copyright treatment by jurisdiction — see NOTICE. No warranty of exclusive ownership in every jurisdiction is claimed.
 
 ## Production mapping
 

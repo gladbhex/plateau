@@ -111,18 +111,66 @@ P05-A.1 accepted. Final local installable release candidate.
 - [x] Docs / screenshots refreshed
 - [x] Local commit; **no** remote publish
 
-## P05-B owner UAT checklist
+## P05-B owner UAT — ACCEPTED
 
-1. Open `dist/Plateau-0.5.0-build8.dmg`; drag to Applications; launch (right-click Open if needed)
-2. About shows **0.5.0 (8)** and illustrated icon
-3. Settings scrolls; every Companion row reachable including Open at login
-4. Idle layout margins / Settings gear / presets still correct (P05-A.1)
-5. Focus → Pause → Resume → Skip → Stop; continuous cycles optional
-6. Optional sound/notification once on genuine completion; skip/stop silent
-7. Sleep during focus leaves session paused after wake (manual)
-8. **Regression:** P02 Touch Bar 16 PASS behaviours still hold
-9. Quit cleanly; preferences survive relaunch
+**Total: 30 PASS, 0 FAIL, 0 NOT TESTED.** Owner feedback: None.
+
+Accepted application commit: `58bca18` · Version **0.5.0** build **8**  
+Accepted DMG SHA-256: `9dd30d41e528d2987c636ac8068d37e24c7651f75f9b912b1e135ad1283ce5bd`  
+Installed into Applications and physically tested by the owner. **Approved for publication preparation.**
+
+### Installation and appearance — 8/8 PASS
+
+- DMG opens and Plateau installs into Applications.
+- Installed application launches successfully.
+- About displays version 0.5.0, build 8.
+- App icon looks correct in Finder and Dock.
+- Main window has correct margins and no clipping.
+- All Settings options are visible and accessible.
+- Pip artwork and animations look attractive.
+- Light and dark appearances look good.
+
+### Focus companion — 9/9 PASS
+
+- Custom durations and presets work.
+- Start, pause, resume, stop and skip work.
+- Actual focus session automatically transitions to break.
+- Break completes correctly.
+- Continuous cycles work when enabled.
+- Completion sounds work.
+- Notifications work when enabled.
+- Preferences survive quitting and relaunching.
+- Closing the window leaves the menu bar timer running.
+
+### Physical Touch Bar — 9/9 PASS
+
+- Control Strip icon opens Plateau.
+- Horizon progress design looks attractive and readable.
+- Focus progress fills and break progress drains.
+- Switching applications keeps Plateau visible.
+- Touch controls work without activating Plateau.
+- Dismiss restores normal system controls.
+- Control Strip reopens Plateau correctly.
+- Manual dismissal is respected when switching apps.
+- Quitting removes Plateau's custom Touch Bar controls.
+
+### Reliability — 4/4 PASS
+
+- Sleep pauses the active session and wake preserves remaining time.
+- Launch at login works from Applications.
+- Reduce Motion is respected.
+- No noticeable lag, excessive CPU usage or distracting animation.
+
+## Completed (P06)
+
+Open-source GitHub publication preparation and draft public beta.
+
+- [x] Owner UAT recorded (30 PASS)
+- [x] Source / asset / secret audit
+- [x] Public README, CONTRIBUTING, NOTICE, issue templates
+- [x] CI + Release workflows
+- [x] Draft pre-release with owner-accepted DMG (not auto-published)
 
 ## Next
 
-Public open-source publication (GitHub remote, Developer ID, notarisation) only with explicit owner approval after UAT of this packaged candidate.
+Owner approval to **publish** the draft GitHub pre-release. Developer ID / notarisation remain future work.

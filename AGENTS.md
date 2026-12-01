@@ -12,7 +12,7 @@ Defining feature: persistent interactive Touch Bar while the user works in other
 
 - Native Swift with SwiftUI + AppKit. Prefer zero third-party dependencies.
 - No backend, accounts, analytics, or network features.
-- Do not create remote GitHub repositories, Actions workflows, or publish builds unless asked.
+- Do not create remote repositories, publish releases, or change CI/signing secrets unless the owner explicitly asks.
 - Never modify unrelated projects outside this workspace.
 - Do not disable SIP, Gatekeeper, or other system protections.
 - Do not use `sudo` unless separately authorised.
@@ -36,4 +36,4 @@ Defining feature: persistent interactive Touch Bar while the user works in other
 
 ## Current phase
 
-Stop after the active phase. **P05-B** is the final local installable release candidate (v0.5.0). Package locally with `scripts/build.sh` / `scripts/package.sh`. Do not create a remote repository or publish until the owner explicitly approves.
+Stop after the active phase. **P06** is open-source GitHub publication of the accepted **v0.5.0 (8)** app (`58bca18`). Documentation and workflows only unless a publication blocker requires an app change. Draft pre-releases need owner approval before public publish.
