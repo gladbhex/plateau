@@ -169,8 +169,17 @@ Open-source GitHub publication preparation and draft public beta.
 - [x] Source / asset / secret audit
 - [x] Public README, CONTRIBUTING, NOTICE, issue templates
 - [x] CI + Release workflows
-- [x] Draft pre-release with owner-accepted DMG (not auto-published)
+- [x] Draft pre-release with owner-accepted DMG
+
+## Completed (P06-FINAL)
+
+Owner approved publication of Plateau v0.5.0 (build 8) as a **public pre-release**.
+
+- Published: **2026-12-01T07:50:32Z**
+- Release: https://github.com/gladbhex/plateau/releases/tag/v0.5.0
+- Artifact: owner-accepted DMG (SHA-256 `9dd30d41…`) — CI draft with a different checksum was deleted
+- Verified: public page HTTP 200; unauthenticated DMG + checksum download; recomputed SHA match
 
 ## Next
 
-Owner approval to **publish** the draft GitHub pre-release. Developer ID / notarisation remain future work.
+Developer ID signing and notarisation remain future work. No further feature development in this phase.

@@ -36,4 +36,4 @@ Defining feature: persistent interactive Touch Bar while the user works in other
 
 ## Current phase
 
-Stop after the active phase. **P06** is open-source GitHub publication of the accepted **v0.5.0 (8)** app (`58bca18`). Documentation and workflows only unless a publication blocker requires an app change. Draft pre-releases need owner approval before public publish.
+Stop after the active phase. **v0.5.0 (8)** is published as a public GitHub pre-release (`gladbhex/plateau`). Do not bump version, replace release binaries, or start new features unless the owner asks. Developer ID / notarisation are future work.

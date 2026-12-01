@@ -49,8 +49,11 @@ Apple Silicon runtime and older macOS runtimes are **not** independently verifie
 
 | Artifact | Provenance |
 |----------|------------|
-| Owner-accepted DMG | Built locally from `58bca18`, physically UAT’d |
-| CI Release workflow | Rebuild for repeatability — checksum may differ |
+| **Published** `Plateau-0.5.0-build8.dmg` | Owner-accepted local build from `58bca18`, physically UAT’d; published **2026-12-01T07:50:32Z** as pre-release `v0.5.0` |
+| CI Release workflow | Rebuild for repeatability — checksum may differ; not the published beta binary |
+
+Published SHA-256: `9dd30d41e528d2987c636ac8068d37e24c7651f75f9b912b1e135ad1283ce5bd`  
+Release: https://github.com/gladbhex/plateau/releases/tag/v0.5.0
 
 Do not mix checksums across artifacts.
 

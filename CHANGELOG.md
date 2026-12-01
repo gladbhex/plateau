@@ -1,15 +1,20 @@
 # Changelog
 
-## 0.5.0 (build 8) — 2026-11-30 · public beta prep (P06)
+## 0.5.0 (build 8) — 2026-12-01 · first public beta published
 
 Application binary unchanged from the owner-accepted local Release candidate (`58bca18`).
 
-### Documentation & repository
+### Published
+
+- Public pre-release: https://github.com/gladbhex/plateau/releases/tag/v0.5.0
+- DMG: `Plateau-0.5.0-build8.dmg` (ad hoc; not notarised)
+- SHA-256: `9dd30d41e528d2987c636ac8068d37e24c7651f75f9b912b1e135ad1283ce5bd`
+
+### Documentation & repository (P06)
 
 - Public README, CONTRIBUTING, NOTICE, issue templates
 - GitHub Actions CI and Release workflows
 - Owner UAT recorded: **30 PASS**
-- First public beta draft release uses the **owner-accepted** DMG checksum
 
 ## 0.5.0 (build 8) — 2026-11-30
 
